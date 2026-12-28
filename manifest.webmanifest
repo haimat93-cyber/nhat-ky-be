@@ -1,9 +1,33 @@
 {
+ "id": "./",
  "name": "Nhật ký bé",
  "short_name": "Nhật ký bé",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
+ "share_target": {
+  "action": "./share",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "files",
+     "accept": [
+      "image/*",
+      "image/jpeg",
+      "image/png",
+      "image/heic",
+      "application/pdf",
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".pdf"
+     ]
+    }
+   ]
+  }
+ },
  "background_color": "#f7f3f1",
  "theme_color": "#d9607a",
  "lang": "vi",

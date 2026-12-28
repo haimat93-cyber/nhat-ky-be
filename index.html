@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Nhật ký bé</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d9607a">
@@ -144,10 +144,11 @@ summary.more{margin-top:12px;color:var(--blue);font-size:14px;cursor:pointer}
 
 /* bảng nổi dưới */
 #mask{position:fixed;inset:0;background:rgba(30,20,25,.4);z-index:40;display:none}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:22px 22px 0 0;max-height:92vh;overflow:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;max-width:720px;margin:0 auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:22px 22px 0 0;max-height:92vh;max-height:92dvh;overflow:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;max-width:720px;margin:0 auto}
 #sheet::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 12px}
 #sheet.on{transform:none}
 #mask.on{display:block}
+#ask{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:20px}#ask.on{display:flex}#ask .abox{background:var(--card);border-radius:18px;padding:16px 18px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}#ask .abox p{margin:0 0 10px;font-size:16px;font-weight:600}
 #sheet h3{margin:0 0 4px;font-size:19px}
 .sbar{display:flex;gap:10px;margin-top:18px}
 .sbar .btn{flex:1;padding:13px}
@@ -589,7 +590,20 @@ function toast(msg, ms, actions) {
 }
 var LS = {
   get: function (k, d) { try { var v = localStorage.getItem('be_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set: function (k, v) { try { localStorage.setItem('be_' + k, JSON.stringify(v)); } catch (e) {} }
+  // iPhone đầy bộ nhớ: bỏ ảnh thu nhỏ, rồi bản lưu tạm để giữ phần quan trọng (link, người ghi, thay đổi chờ lưu).
+  set: function (k, v) {
+    var s = JSON.stringify(v);
+    for (var i = 0; i < 4; i++) {
+      try { localStorage.setItem('be_' + k, s); return true; } catch (e) {
+        try {
+          if (i === 0 && k !== 'thumbs') localStorage.removeItem('be_thumbs');
+          else if (i <= 1 && k !== 'cache') localStorage.removeItem('be_cache');
+          else { if (k === 'thumbs' || k === 'cache') localStorage.removeItem('be_' + k); return false; }
+        } catch (x) { return false; }
+      }
+    }
+    return false;
+  }
 };
 
 // ===================================================== trạng thái
@@ -1700,7 +1714,7 @@ function loadThumbs(L) {
     thumbBusy = false;
     var t = r.thumbs || {};
     ids.slice(0, 120).forEach(function (id) { S.thumbs[id] = t[id] || ''; });
-    var keys = Object.keys(S.thumbs); if (keys.length > 150) keys.slice(0, keys.length - 150).forEach(function (k) { delete S.thumbs[k]; });
+    var keys = Object.keys(S.thumbs); if (keys.length > 80) keys.slice(0, keys.length - 80).forEach(function (k) { delete S.thumbs[k]; });
     LS.set('thumbs', S.thumbs);
     if (S.view === 'hoso') renderHoso();
     if ($('#sheet').classList.contains('on') && S.hsOpen && $('#sheet .hs-view')) openHosoView(S.hsOpen, true);
@@ -1957,6 +1971,139 @@ $('#nh-pick').onchange = function () { nhanAnh(this.files); this.value = ''; };
 document.addEventListener('click', function (e) {
   var f = e.target.closest('[data-hsf]'); if (f) { S.hsFilter = f.dataset.hsf; renderHoso(); }
 });
+
+// ===================================================== Nút Back, bản mới, ảnh chia sẻ vào app
+// Học từ DASCAP: Back đóng từng lớp rồi về Trang chủ, không thoát app; đang điền dở thì hỏi trước khi bỏ;
+// có bản mới thì chỉ tự tải lại lúc rảnh (đang ở Trang chủ hoặc app bị ẩn), không bao giờ khi đang nhập, đang chụp ảnh.
+var LAST_ACT = Date.now(), PICK_AT = 0;
+
+// ---------- hỏi nhanh (thay cho confirm của trình duyệt)
+function askBox(msg, noLabel, yesLabel, onYes) {
+  var a = $('#ask');
+  if (!a) { a = document.createElement('div'); a.id = 'ask'; document.body.appendChild(a); }
+  a.innerHTML = '<div class="abox"><p>' + esc(msg) + '</p><div class="sbar"><button class="btn sec" id="askNo">' + esc(noLabel) + '</button><button class="btn" id="askYes">' + esc(yesLabel) + '</button></div></div>';
+  a.classList.add('on');
+  $('#askNo').onclick = closeAsk;
+  $('#askYes').onclick = function () { closeAsk(); onYes(); };
+  a.onclick = function (e) { if (e.target === a) closeAsk(); };
+}
+function closeAsk() { var a = $('#ask'); if (a) { a.classList.remove('on'); a.innerHTML = ''; } }
+function askOpen() { var a = $('#ask'); return !!(a && a.classList.contains('on')); }
+
+// ---------- phiếu đang điền dở?
+var SHEET_SNAP = '';
+function sheetSnap() {
+  var sh = $('#sheet');
+  return $$('input,textarea,select', sh).filter(function (e) { return e.type !== 'file' && !e.readOnly; }).map(function (e) { return e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 1 : 0) : e.value; }).join('\u0001') +
+    '|' + $$('.chip.on', sh).map(function (c) { return (c.parentNode.dataset.name || '') + '=' + (c.dataset.v || c.textContent); }).join(',');
+}
+var _navOpenSheet = openSheet;
+openSheet = function (html) { _navOpenSheet(html); SHEET_SNAP = ''; setTimeout(function () { SHEET_SNAP = sheetSnap(); }, 0); };
+function sheetDirty() {
+  if (!$('#sheet').classList.contains('on')) return false;
+  if (HS && $('#h-files') && (HS.added.length || HS.removed.length)) return true;
+  return !!SHEET_SNAP && sheetSnap() !== SHEET_SNAP;
+}
+function sheetBusy() { return !!$('#sheet .hs-bar') || (HS && HS.busy > 0); }
+function dropSheet() { if (HS && $('#h-files')) cancelHosoEdit(); else closeSheet(); S.hsOpen = null; }
+// Đóng phiếu từ nút Back hoặc bấm ra ngoài: đang điền dở thì hỏi.
+function leaveSheet() {
+  if (sheetBusy()) { toast('Đang lưu ảnh, chờ xong nhé'); return; }
+  var back = HS && HS.rec && $('#h-files') ? HS.rec.id : null; // sửa hồ sơ mở từ màn xem → về màn xem
+  var out = function () { if (back) { cancelHosoEdit(); openHosoView(back); } else dropSheet(); };
+  if (sheetDirty()) askBox('Bỏ phần đang điền?', 'Điền tiếp', 'Bỏ', out);
+  else out();
+}
+$('#mask').onclick = leaveSheet;
+
+// ---------- nút Back của điện thoại
+// Chrome chỉ giữ mục lịch sử được thêm trong một lần chạm thật, nên mỗi lần chạm thêm một mục chặn (tối đa 8).
+function bkIdx() { var s = history.state; return s && s.nkbe > 0 ? s.nkbe : 0; }
+var BK_T = 0, BACK_T = 0;
+function bkFill() {
+  try {
+    var ua = navigator.userActivation; if (ua && !ua.isActive) return;
+    var n = Date.now(); if (n - BK_T < 400 || bkIdx() >= 8) return;
+    BK_T = n; history.pushState({ nkbe: bkIdx() + 1 }, '');
+  } catch (e) {}
+}
+function onBack() {
+  if (askOpen()) { closeAsk(); return; }
+  if ($('#viewer').classList.contains('on')) { closeViewer(); return; }
+  if ($('#report').classList.contains('on')) { closeReport(); return; }
+  if ($('#sheet').classList.contains('on')) { leaveSheet(); return; }
+  if ($('#gate').classList.contains('on')) return;
+  if (S.view !== 'home') { go('home'); return; }
+  if (window.scrollY > 200) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  var n = Date.now(); if (n - BACK_T > 2500) toast('Đang ở Trang chủ'); BACK_T = n;
+}
+window.addEventListener('popstate', function () { try { onBack(); } catch (e) {} });
+['click', 'keydown', 'touchend', 'pointerup', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, bkFill, true); });
+['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, function () { LAST_ACT = Date.now(); }, { capture: true, passive: true }); });
+// Đang mở máy ảnh, thư viện ảnh: không tự tải lại app (mất ảnh vừa chọn).
+document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('label'); if ((l && l.querySelector('input[type=file]')) || (e.target.type === 'file')) PICK_AT = Date.now(); }, true);
+document.addEventListener('change', function (e) { if (e.target.type === 'file') PICK_AT = 0; }, true);
+
+// ---------- bàn phím: giữ ô đang gõ trong tầm nhìn
+document.addEventListener('focusin', function (e) {
+  var t = e.target; if (!t.closest || !t.closest('#sheet') || !/^(INPUT|TEXTAREA)$/.test(t.tagName) || t.type === 'file') return;
+  setTimeout(function () { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 300);
+});
+
+// ---------- bản mới: tự tải lại lúc rảnh
+(function () {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:' || !/github\.io$/.test(location.hostname)) return;
+  var had = !!navigator.serviceWorker.controller, want = false, done = false, chk = Date.now();
+  var busy = function () {
+    var ae = document.activeElement;
+    return ['#sheet', '#viewer', '#report', '#gate'].some(function (s) { return $(s).classList.contains('on'); }) || askOpen() ||
+      S.queue.length || flushing || HS || (PICK_AT && Date.now() - PICK_AT < 300000) || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+  };
+  var tryReload = function () {
+    if (!want || done || busy()) return;
+    if (!document.hidden && !(S.view === 'home' && Date.now() - LAST_ACT > 3000 && window.scrollY < 50)) return;
+    try { if (Date.now() - (+sessionStorage.getItem('nkbe_upd') || 0) < 180000) return; sessionStorage.setItem('nkbe_upd', String(Date.now())); } catch (e) {}
+    done = true; location.reload();
+  };
+  // Điện thoại để app mở lâu (nhất là iPhone) thì tự hỏi bản mới 10 phút một lần và khi mở lại app.
+  var ask = function () {
+    if (want || document.hidden || navigator.onLine === false || Date.now() - chk < 600000) return;
+    chk = Date.now(); navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (had) want = true; had = true; setTimeout(tryReload, 50); });
+  document.addEventListener('visibilitychange', function () { tryReload(); ask(); });
+  setInterval(function () { tryReload(); ask(); }, 2000);
+})();
+
+// ---------- ảnh chia sẻ từ Thư viện ảnh (Android, app đã cài ra màn hình chính)
+(function () {
+  if (!/[?&]share=1/.test(location.search)) return;
+  try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+  if (!window.caches) return;
+  var name = 'nkbe_share';
+  caches.open(name).then(function (c) {
+    return c.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        return c.match(k).then(function (r) {
+          return r.blob().then(function (b) {
+            var nm = decodeURIComponent(r.headers.get('x-name') || 'anh.jpg'), lm = +r.headers.get('x-lm') || Date.now();
+            try { return new File([b], nm, { type: b.type || r.headers.get('content-type') || '', lastModified: lm }); }
+            catch (e) { b.name = nm; b.lastModified = lm; return b; }
+          });
+        });
+      }));
+    }).then(function (files) { caches.delete(name); return files; });
+  }).then(function (files) {
+    files = (files || []).filter(Boolean);
+    if (!files.length) { toast('Không nhận được ảnh, anh chị thử chia sẻ lại'); return; }
+    var n = 0, wait = function () {
+      if (S.loaded) { go('hoso'); nhanAnh(files); return; }
+      if (++n > 120) { toast('Chưa tải được app, ảnh chưa lưu'); return; }
+      setTimeout(wait, 250);
+    };
+    wait();
+  }).catch(function () { toast('Không nhận được ảnh chia sẻ'); });
+})();
 
 </script>
 </body>
