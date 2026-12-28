@@ -281,6 +281,13 @@ a{color:var(--blue)}
 nav button{font-size:11px;min-width:0;padding-left:1px;padding-right:1px}
 nav button i{font-size:20px}
 .hs-item{cursor:pointer}
+.hs-check{border:1.5px solid var(--amber)!important}
+.hs-need{background:var(--amber2);color:#7a5200;border-radius:10px;padding:6px 10px;font-size:13px;margin-bottom:8px}
+.hs-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}.hs-bar i{display:block;height:100%;background:var(--pink);border-radius:99px;transition:width .3s}
+.hs-bar.run i{width:35%;animation:hsrun 1.2s ease-in-out infinite}@keyframes hsrun{0%{margin-left:-35%}100%{margin-left:100%}}
+.hs-res{display:flex;flex-direction:column;gap:8px}.hs-ri{display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.lnk{border:0;background:none;color:var(--blue);font:inherit;font-size:14px;text-decoration:underline;padding:4px}
+.chip-photo{background:var(--pink2)!important;color:var(--pink)!important;font-weight:700}
 .hs-item .who{font-size:12px;color:var(--mute);margin-top:6px}
 #hsFilter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#hsFilter .chip{flex:none}
 .hs-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
@@ -397,8 +404,9 @@ nav button i{font-size:20px}
   </section>
   <section class="view" id="v-hoso">
     <div class="card">
-      <h2>Hồ sơ khám, xét nghiệm, ảnh <small>lưu trên Google Drive</small></h2>
-      <button class="btn" style="width:100%" data-add="hoso">📷 Thêm hồ sơ</button>
+      <h2>Hồ sơ &amp; album ảnh <small>lưu trên Google Drive</small></h2>
+      <div class="hs-add"><label class="btn">📷 Chụp<input type="file" accept="image/*" capture="environment" id="nh-cam" hidden></label><label class="btn">🖼️ Chọn ảnh, PDF<input type="file" accept="image/*,application/pdf" multiple id="nh-pick" hidden></label></div>
+      <div style="text-align:center;margin-top:6px"><button class="lnk" data-add="hoso">✍️ Tự nhập hồ sơ</button></div>
       <p class="small muted" id="hsAi" style="margin:8px 0 0"></p>
     </div>
     <div class="card"><div class="chips" id="hsFilter"></div></div>
@@ -998,7 +1006,7 @@ function renderHome() {
   else h += tile('t-ngu', 'Đang thức', lastSleep ? shortDur((N - parseT(lastSleep.d.end)) / 60000) : '–', lastSleep ? 'từ ' + hm(parseT(lastSleep.d.end)) : 'chưa ghi giấc ngủ');
   $('#hero').innerHTML = h;
   $('#qa').innerHTML = QA1.map(function (q) { var wake = q[0] === 'ngu' && sl; return '<button data-quick="' + q[0] + '" class="q-' + q[0] + (wake ? ' wake' : '') + '"><i>' + (wake ? '☀️' : q[1]) + '</i><span>' + (wake ? 'Bé dậy' : q[2]) + '</span></button>'; }).join('');
-  $('#qa2').innerHTML = QA2.map(function (k) { return '<button class="chip" data-add="' + k + '">' + TYPE[k].ic + ' ' + TYPE[k].name + '</button>'; }).join('');
+  $('#qa2').innerHTML = QA2.map(function (k) { return '<button class="chip" data-add="' + k + '">' + TYPE[k].ic + ' ' + TYPE[k].name + '</button>'; }).join('') + ($('#nh-pick') ? '<button class="chip chip-photo" onclick="$(\'#nh-pick\').click()">📷 Thêm ảnh</button>' : '');
   // thống kê 24 giờ
   var c24 = new Date(N - 86400000), L = S.logs.filter(function (x) { var d = parseT(x.t); return d >= c24 && d <= N; });
   var bm = L.filter(function (x) { return x.type === 'bume'; }), bi = L.filter(function (x) { return x.type === 'binh'; });
@@ -1206,6 +1214,12 @@ function dtLocal(t) { return t ? t.replace(' ', 'T') : ''; }
 function fromLocal(v) { return v ? v.replace('T', ' ').slice(0, 16) : ''; }
 function val(id) { var e = $('#f-' + id); return e ? e.value.trim() : ''; }
 
+function recentVals(type, key, n) {
+  var seen = {}, out = [];
+  S.logs.forEach(function (x) { var v = x.type === type && x.d && x.d[key] ? String(x.d[key]).trim() : ''; if (v && !seen[v.toLowerCase()] && out.length < n) { seen[v.toLowerCase()] = 1; out.push(v); } });
+  return out;
+}
+function fillChips(id, vals) { return vals.length ? '<div class="chips" style="margin-top:6px">' + vals.map(function (v) { return '<button type="button" class="chip" onclick="$(\'#' + id + '\').value=this.textContent">' + esc(v) + '</button>'; }).join('') + '</div>' : ''; }
 function openForm(type, id, opt) {
   opt = opt || {};
   if (!S.who) { askWho(function () { openForm(type, id, opt); }); return; }
@@ -1246,7 +1260,8 @@ function openForm(type, id, opt) {
       h += '<div class="small muted" style="margin-top:6px">Có thể nhập cân bằng gam (ví dụ 3250), app tự đổi sang kg. Dưới 2 tuổi đo chiều dài khi bé nằm.</div>';
       break;
     case 'thuoc':
-      h += '<label class="fl">Tên thuốc, vitamin</label><input class="in" id="f-ten" value="' + esc(d.ten || '') + '">';
+      var medNames = recentVals('thuoc', 'ten', 4); if (S.settings && S.settings.thuocHangNgay && medNames.indexOf(S.settings.thuocHangNgay) < 0) medNames.unshift(S.settings.thuocHangNgay);
+      h += '<label class="fl">Tên thuốc, vitamin</label><input class="in" id="f-ten" value="' + esc(d.ten || (rec ? '' : medNames[0] || '')) + '">' + (rec ? '' : fillChips('f-ten', medNames.slice(0, 5)));
       h += '<label class="fl">Lượng đã cho, ai kê đơn</label><input class="in" id="f-ghi" placeholder="ghi đúng theo đơn hoặc lời dặn của bác sĩ" value="' + esc(d.ghi || '') + '">';
       h += '<div class="small muted" style="margin-top:6px">App chỉ để ghi lại, không gợi ý thuốc hay liều. Liều dùng theo đơn và lời dặn của bác sĩ.</div>';
       break;
@@ -1258,7 +1273,7 @@ function openForm(type, id, opt) {
       h += '<label class="fl">Mô tả thêm</label><textarea class="in" id="f-ghi">' + esc(d.ghi || '') + '</textarea>';
       break;
     case 'kham':
-      h += '<label class="fl">Nơi khám, bác sĩ</label><input class="in" id="f-noi" value="' + esc(d.noi || '') + '"><label class="fl">Kết quả, lời dặn, hẹn tái khám</label><textarea class="in" id="f-ghi">' + esc(d.ghi || '') + '</textarea>';
+      h += '<label class="fl">Nơi khám, bác sĩ</label><input class="in" id="f-noi" value="' + esc(d.noi || '') + '">' + (rec ? '' : fillChips('f-noi', recentVals('kham', 'noi', 3).concat(recentVals('hoso', 'noi', 3)).filter(function (v, i, a) { return a.indexOf(v) === i; }).slice(0, 4))) + '<label class="fl">Kết quả, lời dặn, hẹn tái khám</label><textarea class="in" id="f-ghi">' + esc(d.ghi || '') + '</textarea>';
       break;
     case 'ghichu':
       h += '<label class="fl">Ghi chú</label><textarea class="in" id="f-ghi">' + esc(d.ghi || '') + '</textarea>';
@@ -1606,8 +1621,9 @@ function copyReport() {
 
 // ===================================================== Hồ sơ: ảnh, kết quả khám, AI tóm tắt
 TYPE.hoso = { ic: '📁', name: 'Hồ sơ' };
-var HS_LOAI = [['kham', '🩺', 'Kết quả khám'], ['xn', '🧪', 'Xét nghiệm'], ['cdha', '🩻', 'Siêu âm, X-quang'], ['don', '📄', 'Đơn thuốc'], ['anh', '📷', 'Ảnh của bé'], ['khac', '📁', 'Khác']];
+var HS_LOAI = [['anh', '📷', 'Album ảnh'], ['kham', '🩺', 'Kết quả khám'], ['xn', '🧪', 'Xét nghiệm'], ['cdha', '🩻', 'Siêu âm, X-quang'], ['don', '📄', 'Đơn thuốc'], ['khac', '📁', 'Khác']];
 function hsLoai(k) { return HS_LOAI.filter(function (x) { return x[0] === k; })[0] || HS_LOAI[5]; }
+TYPE.hoso.name = 'Hồ sơ, ảnh';
 var HS_DG = { cao: ['Cao', 'hs-hi'], thap: ['Thấp', 'hs-lo'], trong: ['Trong khoảng', 'hs-ok'], khong_ro: ['', ''] };
 S.thumbs = LS.get('thumbs', {});
 S.hsFilter = 'all';
@@ -1631,6 +1647,8 @@ alerts = function () {
     var bad = (x.d.ai.chiSo || []).filter(function (c) { return c.danhGia === 'cao' || c.danhGia === 'thap'; });
     if (bad.length) out.push({ lv: 'yellow', title: hsLoai(x.d.loai)[2] + ' ' + vnDM(parseT(x.t)) + ': ' + bad.length + ' chỉ số ngoài khoảng tham chiếu', body: bad.slice(0, 4).map(function (c) { return c.ten + ' ' + c.giaTri + (c.donVi ? ' ' + c.donVi : '') + ' (' + HS_DG[c.danhGia][0].toLowerCase() + ')'; }).join('; ') + '. Theo AI đọc từ giấy, cần đối chiếu bản gốc và hỏi bác sĩ.', extra: '<button class="btn sm sec" onclick="openHosoView(\'' + x.id + '\')">Xem hồ sơ</button>' });
   });
+  var nCheck = S.logs.filter(function (x) { return x.type === 'hoso' && x.d.canXem; }).length;
+  if (nCheck) out.push({ lv: 'blue', title: nCheck + ' hồ sơ AI chưa chắc, cần xem lại', body: 'AI đã tự xếp nhưng chưa chắc loại, ngày hoặc tiêu đề. Mở hồ sơ, bấm Sửa, chỉnh nếu cần rồi Lưu.', extra: '<button class="btn sm sec" onclick="go(\'hoso\')">Xem hồ sơ</button>' });
   var order = { red: 0, orange: 1, yellow: 2, blue: 3, green: 4 };
   return out.sort(function (a, c) { return order[a.lv] - order[c.lv]; });
 };
@@ -1656,14 +1674,14 @@ function renderHoso() {
     var dd = parseT(x.t), mk = x.t.slice(0, 7);
     if (mk !== cur) { cur = mk; html += '<div class="day">Tháng ' + (dd.getMonth() + 1) + '/' + dd.getFullYear() + '</div>'; }
     var d = x.d, files = d.files || [], ai = d.ai, bad = ai ? (ai.chiSo || []).filter(function (c) { return c.danhGia === 'cao' || c.danhGia === 'thap'; }).length : 0;
-    html += '<div class="card hs-item" onclick="openHosoView(\'' + x.id + '\')"><div class="hs-top"><span class="hs-tag">' + hsLoai(d.loai)[1] + ' ' + hsLoai(d.loai)[2] + '</span><span class="small muted">' + vnD(dd) + ' · ' + esc(shortAge(ageDaysAt(dd))) + '</span></div>' +
+    html += '<div class="card hs-item' + (d.canXem ? ' hs-check' : '') + '" onclick="openHosoView(\'' + x.id + '\')">' + (d.canXem ? '<div class="hs-need">❓ Cần xem lại: ' + esc(d.canXem) + '</div>' : '') + '<div class="hs-top"><span class="hs-tag">' + hsLoai(d.loai)[1] + ' ' + hsLoai(d.loai)[2] + '</span><span class="small muted">' + vnD(dd) + ' · ' + esc(shortAge(ageDaysAt(dd))) + '</span></div>' +
       '<b class="hs-title">' + esc(d.tieuDe || hsLoai(d.loai)[2]) + '</b>' + (d.noi ? '<div class="small muted">' + esc(d.noi) + '</div>' : '') +
-      (files.length ? '<div class="hs-thumbs">' + files.slice(0, 4).map(thumbHtml).join('') + (files.length > 4 ? '<span class="hs-more">+' + (files.length - 4) + '</span>' : '') + '</div>' : '') +
+      (files.length ? '<div class="hs-thumbs">' + files.slice(0, d.loai === 'anh' ? 8 : 4).map(thumbHtml).join('') + (files.length > (d.loai === 'anh' ? 8 : 4) ? '<span class="hs-more">+' + (files.length - (d.loai === 'anh' ? 8 : 4)) + '</span>' : '') + '</div>' : '') +
       (ai ? '<div class="hs-ai">🤖 ' + esc((ai.tomTat || '').slice(0, 160)) + ((ai.tomTat || '').length > 160 ? '…' : '') + (bad ? ' <span class="hs-hi">' + bad + ' chỉ số ngoài khoảng</span>' : '') + '</div>' : (d.ghi ? '<div class="small">' + esc(d.ghi.slice(0, 160)) + '</div>' : '')) +
       '<div class="who">' + esc(x.who || '') + (x._pend ? ' <span class="pend">· đang lưu</span>' : '') + '</div></div>';
   });
   $('#hsList').innerHTML = html || '<div class="empty card">Chưa có hồ sơ nào. Bấm "Thêm hồ sơ" để chụp kết quả khám, xét nghiệm, đơn thuốc hay ảnh của bé.</div>';
-  $('#hsAi').innerHTML = S.aiInfo && S.aiInfo.on ? 'AI ' + (S.aiInfo.by === 'gemini' ? 'Gemini ' : '') + 'đọc và tóm tắt đang bật (' + S.aiInfo.used + '/' + S.aiInfo.max + ' lần hôm nay).' : S.aiInfo ? 'AI tóm tắt chưa bật. Ảnh và tệp vẫn lưu bình thường.' : '';
+  $('#hsAi').innerHTML = S.aiInfo && S.aiInfo.on ? 'AI ' + (S.aiInfo.by === 'gemini' ? 'Gemini ' : '') + 'tự xếp ảnh, đọc giấy tờ (' + S.aiInfo.used + '/' + S.aiInfo.max + ' lần hôm nay).' : S.aiInfo ? 'AI chưa bật: ảnh và tệp vẫn lưu, nhà mình tự chọn loại.' : '';
   loadThumbs(L);
 }
 function thumbHtml(f) {
@@ -1695,6 +1713,7 @@ function openHosoView(id, keepScroll) {
   S.hsOpen = id;
   var d = x.d, ai = d.ai, files = d.files || [], dd = parseT(x.t);
   var h = '<h3 class="hs-view">' + hsLoai(d.loai)[1] + ' ' + esc(d.tieuDe || hsLoai(d.loai)[2]) + '</h3><p class="small muted">' + vnD(dd) + ' ' + hm(dd) + ' · ' + esc(ageText(dd)) + (d.noi ? ' · ' + esc(d.noi) : '') + ' · ' + esc(x.who || '') + '</p>';
+  if (d.canXem) h += '<div class="hs-need">❓ AI chưa chắc: ' + esc(d.canXem) + '. Bấm Sửa để kiểm tra, lưu lại là xong.</div>';
   if (d.ghi) h += '<p>' + esc(d.ghi) + '</p>';
   if (files.length) h += '<div class="hs-thumbs big">' + files.map(function (f) { return '<button type="button" class="hs-tb" onclick="openFile(\'' + f.id + '\')">' + thumbHtml(f) + '</button>'; }).join('') + '</div><p class="small muted">Bấm vào ảnh để xem rõ.</p>';
   if (ai) {
@@ -1706,7 +1725,7 @@ function openHosoView(id, keepScroll) {
     if (ai.cu) h += '<p class="small" style="color:var(--orange)">Ảnh, tệp đã đổi sau lần AI đọc này.</p>';
     h += '<p class="small muted">AI đọc lúc ' + esc((ai.luc || '').slice(0, 16)) + (ai.boi ? ', ' + esc(ai.boi) + ' bấm' : '') + '. Đây là bản đọc tự động từ ảnh, có thể sai chữ hoặc số: đối chiếu bản gốc, không thay cho ý kiến bác sĩ.</p></div>';
   }
-  var canAi = S.aiInfo && S.aiInfo.on && files.length;
+  var canAi = S.aiInfo && S.aiInfo.on && files.length && d.loai !== 'anh';
   h += '<div class="sbar"><button class="btn sec" onclick="closeSheet();S.hsOpen=null">Đóng</button><button class="btn sec" onclick="openHosoEdit(\'' + id + '\')">Sửa</button>' + (canAi ? '<button class="btn" id="hsAiBtn" onclick="runAi(\'' + id + '\')">' + (ai ? 'AI đọc lại' : '🤖 AI tóm tắt') + '</button>' : '') + '</div>';
   var st = $('#sheet').scrollTop;
   openSheet(h);
@@ -1746,17 +1765,17 @@ function closeViewer() { $('#viewer').classList.remove('on'); $('#viewer').inner
 
 // ---------- thêm, sửa hồ sơ
 var HS = null; // đang soạn
-function openHosoEdit(id) {
-  if (!S.who) { askWho(function () { openHosoEdit(id); }); return; }
+function openHosoEdit(id, preFiles, preT) {
+  if (!S.who) { askWho(function () { openHosoEdit(id, preFiles, preT); }); return; }
   var x = id ? S.logs.filter(function (y) { return y.id === id; })[0] : null;
-  var d = x ? JSON.parse(JSON.stringify(x.d)) : { loai: 'kham', files: [] };
+  var d = x ? JSON.parse(JSON.stringify(x.d)) : { loai: preFiles ? 'anh' : 'kham', files: preFiles || [] };
   S.hsOpen = null;
-  HS = { rec: x, files: (d.files || []).slice(), added: [], removed: [], busy: 0 };
+  HS = { rec: x, files: (d.files || []).slice(), added: preFiles ? preFiles.map(function (f) { return f.id; }) : [], removed: [], busy: 0 };
   var h = '<h3>' + (x ? 'Sửa hồ sơ' : '📁 Thêm hồ sơ') + '</h3>' +
     '<label class="fl">Loại</label>' + chips('hsloai', HS_LOAI.map(function (o) { return [o[0], o[1] + ' ' + o[2]]; }), d.loai || 'kham') +
-    '<label class="fl">Ngày</label><input class="in" type="datetime-local" id="h-t" value="' + dtLocal(x ? x.t : fmtT(now())) + '">' +
+    '<label class="fl">Ngày</label><input class="in" type="datetime-local" id="h-t" value="' + dtLocal(x ? x.t : (preT || fmtT(now()))) + '">' +
     '<label class="fl">Tiêu đề</label><input class="in" id="h-tt" maxlength="80" placeholder="Ví dụ: Khám 1 tháng, Công thức máu, Siêu âm qua thóp" value="' + esc(d.tieuDe || '') + '">' +
-    '<label class="fl">Nơi khám</label><input class="in" id="h-noi" maxlength="80" value="' + esc(d.noi || '') + '">' +
+    '<label class="fl">Nơi khám</label><input class="in" id="h-noi" maxlength="80" value="' + esc(d.noi || '') + '">' + (x ? '' : fillChips('h-noi', recentVals('hoso', 'noi', 3).concat(recentVals('kham', 'noi', 3)).filter(function (v, i, a) { return a.indexOf(v) === i; }).slice(0, 4))) +
     '<label class="fl">Ghi chú, lời dặn</label><textarea class="in" id="h-ghi" rows="3" maxlength="1500">' + esc(d.ghi || '') + '</textarea>' +
     '<label class="fl">Ảnh, tệp</label><div id="h-files"></div>' +
     '<div class="hs-add"><label class="btn sec">📷 Chụp ảnh<input type="file" accept="image/*" capture="environment" id="h-cam" hidden></label><label class="btn sec">🖼️ Chọn ảnh, PDF<input type="file" accept="image/*,application/pdf" multiple id="h-pick" hidden></label></div>' +
@@ -1799,7 +1818,38 @@ function addHsFiles(list) {
       .then(function () { my.busy--; renderHsFiles(); });
   });
 }
+// Đọc ngày chụp trong ảnh (EXIF DateTimeOriginal), không có thì lấy ngày sửa tệp.
+function exifDate(file) {
+  var fb = function () { var lm = file.lastModified ? new Date(file.lastModified) : null; return lm && lm.getFullYear() > 2000 && lm <= new Date(Date.now() + 86400000) ? fmtT(lm) : ''; };
+  if (!file.slice || !/jpe?g/i.test(file.type || file.name || '')) return Promise.resolve(fb());
+  var rd = file.slice(0, 262144);
+  var ab = rd.arrayBuffer ? rd.arrayBuffer() : new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = no; fr.readAsArrayBuffer(rd); });
+  return ab.then(function (buf) {
+    var v = new DataView(buf), n = v.byteLength, o = 2;
+    if (n < 4 || v.getUint16(0) !== 0xFFD8) return fb();
+    while (o + 4 < n) {
+      var mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        var t = o + 10, le = v.getUint16(t) === 0x4949;
+        var u16 = function (p) { return v.getUint16(p, le); }, u32 = function (p) { return v.getUint32(p, le); };
+        var str = function (e) { var c = u32(e + 4), p = c > 4 ? t + u32(e + 8) : e + 8, s2 = ''; for (var i = 0; i < c - 1 && p + i < n; i++) s2 += String.fromCharCode(v.getUint8(p + i)); return s2; };
+        var scan = function (ifd, tags) { var out = {}; if (ifd + 2 > n) return out; var cnt = u16(ifd); for (var i = 0; i < cnt; i++) { var e = ifd + 2 + i * 12; if (e + 12 > n) break; var tg = u16(e); if (tags.indexOf(tg) >= 0) out[tg] = e; } return out; };
+        var i0 = scan(t + u32(t + 4), [0x8769, 0x0132]), ds = '';
+        if (i0[0x8769]) { var ex = scan(t + u32(i0[0x8769] + 8), [0x9003, 0x9004]); if (ex[0x9003]) ds = str(ex[0x9003]); else if (ex[0x9004]) ds = str(ex[0x9004]); }
+        if (!ds && i0[0x0132]) ds = str(i0[0x0132]);
+        var m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/.exec(ds);
+        return m && m[1] > '2000' ? m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5] : fb();
+      }
+      if ((mk & 0xFF00) !== 0xFF00 || mk === 0xFFDA) break;
+      o += 2 + len;
+    }
+    return fb();
+  }).catch(fb);
+}
 function prepFile(file) {
+  return exifDate(file).then(function (chup) { return prepFile0(file).then(function (p) { p.chup = chup; return p; }); });
+}
+function prepFile0(file) {
   return new Promise(function (resolve, reject) {
     var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
     if (isPdf) {
@@ -1842,6 +1892,7 @@ function saveHoso() {
   d.files = HS.files.map(function (f) { return { id: f.id, mime: f.mime, name: f.name }; });
   if (!d.files.length && !d.tieuDe && !d.ghi) { toast('Thêm ảnh hoặc ghi tiêu đề'); return; }
   if (HS.removed.length && d.ai) d.ai.cu = 1;
+  delete d.canXem;
   var rec = { id: HS.rec ? HS.rec.id : uid(), t: t, type: 'hoso', d: d, who: S.who };
   rec.sum = summary(rec);
   var removed = HS.removed.slice(), isNew = !HS.rec;
@@ -1853,7 +1904,56 @@ function saveHoso() {
   if (isNew && S.aiInfo && S.aiInfo.on && d.files.length) setTimeout(function () { toast('Bấm vào hồ sơ để AI tóm tắt', 5000); }, 2800);
 }
 
+// ---------- tải ảnh lên, AI tự xếp
+function nhanAnh(list) {
+  if (!S.who) { askWho(function () { nhanAnh(list); }); return; }
+  var arr = Array.prototype.slice.call(list || []).slice(0, 12);
+  if (!arr.length) return;
+  if (list.length > 12) toast('Mỗi lần tải tối đa 12 tệp, em lấy 12 tệp đầu');
+  var done = [], fail = 0, k = 0;
+  var prog = function (msg) { openSheet('<h3>📷 Đang lưu ảnh</h3><p>' + msg + '</p><div class="hs-bar"><i style="width:' + Math.round(100 * (done.length + fail) / arr.length) + '%"></i></div><p class="small muted">Giữ app mở đến khi xong.</p>'); };
+  prog('Đang tải lên 0/' + arr.length + '…');
+  var next = function () {
+    if (k >= arr.length) return Promise.resolve();
+    var file = arr[k++];
+    return prepFile(file).then(function (p) {
+      return call('upload', { name: p.name, mime: p.mime, b64: p.b64, thumb: p.thumb }).then(function (r) {
+        if (p.thumb) { S.thumbs[r.file.id] = p.thumb; LS.set('thumbs', S.thumbs); }
+        done.push({ id: r.file.id, mime: r.file.mime, name: r.file.name, chup: p.chup || '' });
+      });
+    }).catch(function (e) { fail++; toast('Chưa lưu được ' + (file.name || 'tệp') + ': ' + e.message, 5000); })
+      .then(function () { prog('Đang tải lên ' + (done.length + fail) + '/' + arr.length + '…'); return next(); });
+  };
+  next().then(function () {
+    if (!done.length) { closeSheet(); return; }
+    if (!(S.aiInfo && S.aiInfo.on)) {
+      openHosoEdit(null, done.map(function (f) { return { id: f.id, mime: f.mime, name: f.name }; }), done[0].chup);
+      return;
+    }
+    openSheet('<h3>🤖 AI đang xếp ' + done.length + ' tệp</h3><p>AI xem từng ảnh: ảnh thường vào album theo ngày chụp, giấy tờ thì đọc loại, ngày, tiêu đề và tóm tắt.</p><div class="hs-bar run"><i></i></div><p class="small muted">Thường mất dưới 1 phút. Ảnh đã lưu xong, đóng app lúc này thì vào Tự nhập để xếp tay.</p>');
+    return call('nhanAnh', { files: done, who: S.who }).then(function (r) {
+      (r.recs || []).forEach(function (rec) { S.logs = mergeLogs(S.logs.filter(function (x) { return x.id !== rec.id; }).concat([rec])); });
+      if (S.aiInfo) S.aiInfo.used++;
+      LS.set('cache', { settings: S.settings, logs: S.logs, marks: S.marks, oldest: S.oldest });
+      if (S.view !== 'hoso') go('hoso'); else render();
+      showNhanResult(r.recs || [], r.err);
+    }).catch(function (e) {
+      toast('AI chưa xếp được: ' + e.message, 6000);
+      openHosoEdit(null, done.map(function (f) { return { id: f.id, mime: f.mime, name: f.name }; }), done[0].chup);
+    });
+  });
+}
+function showNhanResult(recs, err) {
+  var need = recs.filter(function (x) { return x.d.canXem; });
+  var h = '<h3>' + (need.length ? 'Đã xếp xong, ' + need.length + ' mục cần anh chị xem lại' : '✅ Đã xếp xong') + '</h3>' + (err ? '<p class="small" style="color:var(--orange)">' + esc(err) + '</p>' : '') + '<div class="hs-res">' + recs.map(function (x) {
+    var d = x.d;
+    return '<div class="hs-ri' + (d.canXem ? ' hs-check' : '') + '"><span class="hs-tag">' + hsLoai(d.loai)[1] + ' ' + hsLoai(d.loai)[2] + '</span><b>' + esc(d.tieuDe || '(chưa có tiêu đề)') + '</b><span class="small muted">' + vnD(parseT(x.t)) + ' · ' + (d.files || []).length + ' tệp' + (d.ai && d.ai.tomTat ? ' · đã tóm tắt' : '') + '</span>' + (d.canXem ? '<span class="small">❓ ' + esc(d.canXem) + '</span><button class="btn sm" onclick="openHosoEdit(\'' + x.id + '\')">Kiểm tra</button>' : '<button class="btn sm sec" onclick="openHosoView(\'' + x.id + '\')">Xem</button>') + '</div>';
+  }).join('') + '</div><div class="sbar"><button class="btn" onclick="closeSheet()">Xong</button></div>';
+  openSheet(h);
+}
 $('#mask').onclick = function () { if (HS && $('#h-files')) cancelHosoEdit(); else closeSheet(); };
+$('#nh-cam').onchange = function () { nhanAnh(this.files); this.value = ''; };
+$('#nh-pick').onchange = function () { nhanAnh(this.files); this.value = ''; };
 document.addEventListener('click', function (e) {
   var f = e.target.closest('[data-hsf]'); if (f) { S.hsFilter = f.dataset.hsf; renderHoso(); }
 });
