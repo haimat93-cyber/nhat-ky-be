@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nhật ký bé</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d9607a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nhật ký bé">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3f1; --card:#fff; --ink:#29232c; --mute:#7b7280; --line:#ece5e7;
+  --pink:#d9607a; --pink2:#fde8ed; --teal:#2f8f86; --teal2:#e2f3f0; --amber:#b9800f; --amber2:#fdf1d8; --yellow2:#fdf1d8;
+  --red:#c73636; --red2:#fde5e3; --orange:#d1601c; --orange2:#fde8d7; --blue:#3570b0; --blue2:#e4eef9; --green:#2e8a43; --green2:#e3f4e6;
+  --purple:#7a5bb5; --purple2:#efe9fa;
+  --soft:#faf6f7; --soft2:#f2ecee; --headbg:rgba(255,255,255,.96); --line2:#ddd3d6; --ink2:#4a4350;
+  --band:#e3f3ef; --grid:#f0e8ea; --axis:#8a8090;
+  --r:18px; --sh:0 1px 2px rgba(60,30,40,.05),0 6px 18px rgba(60,30,40,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid #f3b7c4;outline-offset:2px}
+
+/* đầu trang */
+#top{position:sticky;top:0;z-index:20;background:var(--headbg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 12px 10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.tr{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#fde2e8,#fbd0da);display:grid;place-items:center;font-size:26px;flex:none}
+.tt{flex:1}
+.tt b{font-size:19px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;line-height:1.2}
+.tt span{color:var(--pink);font-size:14px;font-weight:600}
+.ib{border:0;background:var(--soft2);width:40px;height:40px;border-radius:12px;font-size:18px;display:grid;place-items:center;color:var(--mute);flex:none}
+.ib:active{background:var(--line)}
+.sync{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}
+.sync.ok{background:#4fb265}.sync.busy{background:var(--amber)}.sync.err{background:var(--red)}
+
+main{padding:14px 12px 104px;max-width:720px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;padding:4px 4px env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:6px 2px 8px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
+nav button i{font-style:normal;font-size:21px;line-height:26px;filter:grayscale(1);opacity:.65}
+nav button.on{color:var(--pink);font-weight:700;background:var(--pink2)}
+nav button.on i{filter:none;opacity:1}
+.view{display:none}.view.on{display:block}
+
+/* thẻ chung */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin:0 0 14px}
+.card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:baseline;gap:6px;font-weight:700}
+.card h2 small{font-weight:500;color:var(--mute);margin-left:auto;font-size:12.5px}
+.muted{color:var(--mute)}.small{font-size:13.5px}
+
+/* cảnh báo khẩn */
+.al{border-radius:16px;padding:12px 14px;margin:0 0 12px;font-size:14.5px;border:1.5px solid}
+.al b{display:block;margin-bottom:3px;font-size:15.5px}
+.al.red{background:var(--red2);border-color:#f0a7a1;color:#6d1717}
+.al.red b::before{content:"🚨 "}
+.al.orange{background:var(--orange2);border-color:#f2bd96;color:#6a3009}
+.al.orange b::before{content:"⚠️ "}
+.al.yellow{background:var(--amber2);border-color:#efd496}
+.al.blue{background:var(--blue2);border-color:#b9d0ec}
+.al.green{background:var(--green2);border-color:#b2dcbb}
+.al .act{margin-top:8px}
+
+/* trạng thái hiện tại */
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.ht{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 12px 12px;display:flex;flex-direction:column;gap:1px;border-top:4px solid}
+.ht .hl{font-size:12.5px;color:var(--mute);font-weight:600}
+.ht b{font-size:21px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.ht .hs{font-size:12.5px;color:var(--mute)}
+.t-bu{border-color:#f09aac}.t-ta{border-color:#8fbbe6}.t-ngu{border-color:#b7a2e2}
+.t-ngu.on{background:var(--purple2)}
+.t-ngu.on b{color:var(--purple)}
+.wakebtn{margin-top:8px;border:0;border-radius:10px;background:var(--purple);color:#fff;font-weight:700;padding:8px 4px;font-size:14px}
+
+/* nút một chạm */
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qa button{border:0;border-radius:var(--r);padding:14px 4px 12px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:600;box-shadow:var(--sh);transition:transform .08s}
+.qa button i{font-style:normal;font-size:30px;line-height:1}
+.qa button:active{transform:scale(.95)}
+.q-bume{background:#fde3ea;color:#8e2f45}.q-binh{background:#feeedd;color:#8a4a14}.q-uot{background:#e1eefb;color:#21558c}
+.q-ban{background:#f6ecd9;color:#7a5515}.q-ngu{background:#ece6f9;color:#5a3f95}.q-nhiet{background:#fde6e3;color:#9a2d2d}
+.qa button.wake{background:#fff3cf;color:#7a5a00}
+.qa2{margin:12px 0 16px;justify-content:center}
+.qa2 .chip{background:var(--card);box-shadow:var(--sh);border:0;padding:9px 14px;font-weight:500}
+
+/* nhắc nhở gọn */
+.rm{border-radius:12px;margin:0 0 6px;background:var(--soft)}
+.rm summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14.5px;font-weight:600;cursor:pointer}
+.rm summary::-webkit-details-marker{display:none}
+.rm summary i{width:10px;height:10px;border-radius:50%;flex:none}
+.rm summary span{flex:1}
+.rm summary::after{content:"›";color:var(--mute);font-size:20px;transition:transform .15s}
+.rm[open] summary::after{transform:rotate(90deg)}
+.rm.yellow i{background:var(--amber)}.rm.blue i{background:var(--blue)}.rm.green i{background:var(--green)}
+.rm.yellow{background:var(--amber2)}.rm.blue{background:var(--blue2)}.rm.green{background:var(--green2)}
+.rmb{padding:0 12px 12px 32px;font-size:14px;color:var(--ink2)}
+
+/* số liệu 24 giờ */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{background:var(--soft);border-radius:12px;padding:9px 10px}
+.st b{font-size:20px;display:block;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.st span{font-size:12.5px;color:var(--mute);line-height:1.3;display:block}
+.st em{font-style:normal;font-size:11.5px}
+
+/* dòng thời gian */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.tl li:last-child{border-bottom:0}
+.tl .tm{width:46px;flex:none;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tl .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:18px;background:var(--soft2)}
+.tl .bd{flex:1;font-size:15px}
+.tl .bd .who{font-size:12.5px;color:var(--mute)}
+.tl .pend{color:var(--amber)}
+.ic.k-bume{background:#fde3ea}.ic.k-binh{background:#feeedd}.ic.k-ta{background:#e1eefb}.ic.k-ngu{background:#ece6f9}.ic.k-nhiet{background:#fde6e3}.ic.k-can{background:var(--teal2)}
+.day{font-weight:700;margin:16px 4px 6px;color:var(--mute);font-size:13.5px}
+
+/* nút, chip, ô nhập */
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--pink);color:#fff;font-weight:700}
+.btn.sec{background:var(--soft2);color:var(--ink)}
+.btn.teal{background:var(--teal)}
+.btn.red{background:var(--red)}
+.btn.sm{padding:7px 12px;font-size:13.5px;border-radius:10px}
+.btn:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.chip.r.on{background:var(--red);border-color:var(--red)}
+.chip.o.on{background:var(--orange);border-color:var(--orange)}
+.chip.y.on{background:var(--amber);border-color:var(--amber)}
+.fl{display:block;margin:14px 0 6px;font-size:13.5px;color:var(--mute);font-weight:600}
+.in{width:100%;border:1.5px solid var(--line2);border-radius:12px;padding:11px 12px;background:var(--card);font-size:16px}
+.in:focus{border-color:var(--pink);outline:0}
+textarea.in{min-height:76px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+summary.more{margin-top:12px;color:var(--blue);font-size:14px;cursor:pointer}
+
+/* bảng nổi dưới */
+#mask{position:fixed;inset:0;background:rgba(30,20,25,.4);z-index:40;display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:22px 22px 0 0;max-height:92vh;overflow:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;max-width:720px;margin:0 auto}
+#sheet::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 12px}
+#sheet.on{transform:none}
+#mask.on{display:block}
+#sheet h3{margin:0 0 4px;font-size:19px}
+.sbar{display:flex;gap:10px;margin-top:18px}
+.sbar .btn{flex:1;padding:13px}
+.mlg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mlg .btn{padding:16px 4px;font-size:19px}
+.tpick{display:flex;gap:10px;align-items:center;margin-top:12px}
+.tpick .btn{font-size:26px;width:62px;height:60px;padding:0;flex:none}
+.tbig{text-align:center;font-size:32px;font-weight:700;height:60px}
+
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#2b2430;color:#fff;padding:8px 8px 8px 16px;border-radius:14px;font-size:14.5px;z-index:60;display:none;align-items:center;gap:6px;width:max-content;max-width:94%;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#toast span{flex:1}
+.tbtn{border:0;background:#4a4250;color:#ffd3dc;border-radius:9px;padding:8px 11px;font-weight:700;font-size:13.5px}
+.prev{margin-top:10px;font-size:14px;background:var(--soft);border-radius:12px;padding:10px 12px}
+
+/* tăng trưởng */
+.gcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.gc{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:9px 8px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.gc span{font-size:12.5px;color:var(--mute);font-weight:600;display:block}
+.gc b{font-size:17px;display:block}
+.gc.on{border-color:var(--pink);background:var(--pink2)}
+.pill{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#eee;color:var(--mute);align-self:flex-start}
+.pill.ok{background:var(--green2);color:var(--green)}.pill.yellow{background:var(--amber2);color:#8a5f05}.pill.orange{background:var(--orange2);color:var(--orange)}
+.gbig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gbig b{font-size:24px}
+.gbig span{color:var(--mute);font-size:13.5px}
+.gkv{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:14px}
+.gkv b{font-size:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,.tbl td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{color:var(--mute);font-weight:600;font-size:12px}
+.z{font-size:11.5px;color:var(--mute);display:block}
+.zbad{color:var(--orange);font-weight:700}
+.seg{display:flex;background:var(--soft2);border-radius:12px;padding:3px;gap:3px;margin-bottom:8px}
+.seg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:9px;font-size:13px}
+.seg button.on{background:var(--card);box-shadow:var(--sh);font-weight:700}
+svg.ch{width:100%;height:auto;display:block}
+
+/* lịch */
+.mil{border-radius:14px;background:var(--soft);margin:0 0 10px;border-left:5px solid var(--line)}
+.mil > summary{list-style:none;padding:11px 12px;cursor:pointer}
+.mil > summary::-webkit-details-marker{display:none}
+.mil[open]{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+.mil > *:not(summary){margin-left:12px;margin-right:12px}
+.mil[open] > :last-child{padding-bottom:10px}
+.mil.cur{border-left-color:var(--pink)}
+.mil.past{border-left-color:#9fd3ab}
+.mil h4{margin:0;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mil .dt{color:var(--mute);font-size:13.5px;font-weight:500}
+.tag{font-size:11.5px;border-radius:7px;padding:2px 7px;font-weight:700}
+.tag.done{background:var(--green2);color:var(--green)}
+.tag.soon{background:var(--blue2);color:var(--blue)}
+.tag.late{background:var(--amber2);color:#8a5f05}
+.tag.now{background:var(--pink2);color:#b03d56}
+.it{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.it:last-child{border-bottom:0}
+.ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--line2);flex:none;display:grid;place-items:center;background:var(--card);font-size:15px;color:#fff;cursor:pointer}
+.ck.on{background:#45a35a;border-color:#45a35a}
+.it .lb{flex:1;font-size:15px}
+.it .lb small{display:block;color:var(--mute);font-size:12.5px}
+.sec{font-size:12px;font-weight:700;color:var(--mute);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+ul.dots{margin:4px 0;padding-left:18px}
+ul.dots li{margin:4px 0}
+.lv{border-radius:14px;padding:11px 13px;margin-bottom:8px}
+.lv.red{background:var(--red2)}.lv.orange{background:var(--orange2)}.lv.yellow{background:var(--amber2)}
+.lv b{display:block;margin-bottom:4px}
+.empty{color:var(--mute);text-align:center;padding:18px 4px;font-size:14.5px}
+#gate{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;padding:48px 22px;overflow:auto}
+#gate.on{display:block}
+#gate .box{max-width:420px;margin:0 auto}
+.big{font-size:24px;letter-spacing:.3em;text-align:center}
+.foot{font-size:12px;color:var(--mute);text-align:center;margin:18px 6px}
+a{color:var(--blue)}
+
+/* chế độ ban đêm */
+:root[data-theme=dark]{--bg:#141118;--card:#1f1a24;--ink:#ece6ef;--ink2:#cfc6d4;--mute:#a69cad;--line:#342c3a;--line2:#4a4150;--soft:#29222f;--soft2:#2f2836;--headbg:rgba(31,26,36,.96);
+ --pink:#e27c93;--pink2:#3c2330;--teal2:#16302d;--amber2:#33290f;--yellow2:#33290f;--red2:#3d1c1c;--orange2:#3d2414;--blue2:#172a40;--green2:#17301e;--purple2:#2a2240;
+ --band:#1d3a33;--grid:#2f2834;--axis:#9c92a3;--sh:0 1px 2px rgba(0,0,0,.4)}
+:root[data-theme=dark] .al.red{color:#ffc9c4;border-color:#7a2f2f}
+:root[data-theme=dark] .al.orange{color:#ffd2b0;border-color:#7a4520}
+:root[data-theme=dark] .al.yellow{border-color:#6b5520}:root[data-theme=dark] .al.blue{border-color:#2d4c72}:root[data-theme=dark] .al.green{border-color:#2d5a38}
+:root[data-theme=dark] .q-bume{background:#3c2330;color:#f7b6c5}:root[data-theme=dark] .q-binh{background:#3b2a1a;color:#f5c99b}:root[data-theme=dark] .q-uot{background:#18293d;color:#a8cdf3}
+:root[data-theme=dark] .q-ban{background:#33291a;color:#e6c98f}:root[data-theme=dark] .q-ngu{background:#2a2240;color:#c9b8f2}:root[data-theme=dark] .q-nhiet{background:#3d1f1f;color:#f5b0a8}
+:root[data-theme=dark] .qa button.wake{background:#3a3214;color:#f2dc8a}
+:root[data-theme=dark] .ic.k-bume{background:#3c2330}:root[data-theme=dark] .ic.k-binh{background:#3b2a1a}:root[data-theme=dark] .ic.k-ta{background:#18293d}:root[data-theme=dark] .ic.k-ngu{background:#2a2240}:root[data-theme=dark] .ic.k-nhiet{background:#3d1f1f}
+:root[data-theme=dark] .av{background:linear-gradient(135deg,#3c2330,#4a2a3a)}
+:root[data-theme=dark] .t-ngu.on b{color:#c9b8f2}
+:root[data-theme=dark] .pill.ok{color:#8fd6a0}:root[data-theme=dark] .pill.yellow{color:#e6c47a}:root[data-theme=dark] .tag.late{color:#e6c47a}:root[data-theme=dark] .tag.done{color:#8fd6a0}
+:root[data-theme=dark] .rmb{color:var(--ink2)}
+:root[data-theme=dark] #toast{background:#3a3340}
+:root[data-theme=dark] .ck.on{background:#3f8f50;border-color:#3f8f50}
+:root[data-theme=dark] input[type=datetime-local],:root[data-theme=dark] input[type=date]{color-scheme:dark}
+
+/* hẹn giờ bú */
+.feedc{background:var(--pink2);border-radius:var(--r);padding:14px;margin:0 0 14px;box-shadow:var(--sh)}
+.feedc .fh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.feedc .clock{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--pink);line-height:1.1}
+.feedc .sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.feedc .sb{border:2px solid transparent;border-radius:14px;padding:10px;background:var(--card);text-align:center;font-weight:700;font-size:15px}
+.feedc .sb small{display:block;font-weight:500;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.feedc .sb.on{border-color:var(--pink);color:var(--pink)}
+.feedc .fa{display:flex;gap:10px;margin-top:10px}
+.feedc .fa .btn{flex:1;padding:12px}
+/* việc hằng ngày */
+.daily{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;margin:0 0 14px}
+.daily .dl{flex:1}.daily .dl b{display:block}.daily .dl span{font-size:13px;color:var(--mute)}
+.daily .ckbig{width:44px;height:44px;border-radius:12px;border:2.5px solid var(--line2);display:grid;place-items:center;font-size:22px;color:#fff;background:var(--card);flex:none}
+.daily .ckbig.on{background:#45a35a;border-color:#45a35a}
+/* nhịp 24 giờ */
+.rh{display:grid;grid-template-columns:68px 1fr;gap:4px 8px;align-items:center;font-size:12px}
+.rh .rl{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rh .rb{position:relative;height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
+.rh .rb i{position:absolute;top:0;bottom:0}
+.rh .rs{background:#b7a2e2;opacity:.85}
+.rh .rf{width:3px;background:var(--pink);top:2px!important;bottom:auto!important;height:10px}
+.rh .rw{width:3px;background:#5d9be0;bottom:2px!important;top:auto!important;height:8px}
+.rh .rd{width:3px;background:#b8862a;bottom:2px!important;top:auto!important;height:8px}
+.rh .ax{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;grid-column:2}
+.lg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-top:8px}
+.lg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+/* báo cáo */
+#report{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;display:none;padding:0 0 30px}
+#report.on{display:block}
+#report .rbar{position:sticky;top:0;background:var(--headbg);display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top))}
+#report .rbar b{flex:1;font-size:17px}
+#report .rin{max-width:720px;margin:0 auto;padding:14px 12px}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media print{body>*:not(#report){display:none!important}#report{position:static;display:block;background:#fff;color:#000}#report .rbar{display:none}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
+@media (min-width:560px){.qa{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="tr">
+    <div class="av">🐰</div>
+    <div class="tt"><b id="hName">Bé</b><span id="hAge">Đang tải…</span></div>
+    <span class="sync" id="sync" title="Đồng bộ"></span>
+    <button class="ib" id="bTheme" aria-label="Chế độ ban đêm">🌙</button>
+    <button class="ib" id="bRefresh" aria-label="Tải lại">⟳</button>
+    <button class="ib" id="bSet" aria-label="Cài đặt">⚙</button>
+  </div>
+</header>
+
+<main>
+  <section class="view on" id="v-home">
+    <div id="urgent"></div>
+    <div id="feedBox"></div>
+    <div class="hero" id="hero"></div>
+    <div class="qa" id="qa"></div>
+    <div class="chips qa2" id="qa2"></div>
+    <div id="dailyBox"></div>
+    <div class="card" id="remindCard"><h2>Nhắc nhở <small>bấm để xem</small></h2><div id="reminds"></div></div>
+    <div class="card">
+      <h2>24 giờ qua <small id="whoNow"></small></h2>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="card">
+      <h2>Hôm nay <small id="todayDate"></small></h2>
+      <ul class="tl" id="todayList"></ul>
+    </div>
+  </section>
+
+  <section class="view" id="v-grow">
+    <div class="card">
+      <h2>Tăng trưởng so với chuẩn WHO <small>bé gái</small></h2>
+      <div class="gcs" id="gInd"></div>
+      <div class="seg" id="gRange"></div>
+      <div id="gChart"></div>
+      <div id="gSum" class="prev"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-add="can">+ Thêm lần cân đo</button><button class="btn sm sec" onclick="openReport()">📋 Báo cáo đi khám</button></div>
+    </div>
+    <div class="card">
+      <h2>Các lần cân đo</h2>
+      <div id="gTable"></div>
+      <p class="small muted">Vùng xanh trên biểu đồ là từ −2 đến +2 độ lệch chuẩn (khoảng bách phân vị 2 đến 98) của Chuẩn tăng trưởng trẻ em WHO 2006. Đường đi đều theo thời gian quan trọng hơn một con số riêng lẻ. Mọi nhận định ở đây chỉ để nhắc hỏi bác sĩ, không thay cho khám.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-lich">
+    <div class="card">
+      <h2>Lịch khám và tiêm chủng <small>tự tính theo ngày sinh</small></h2>
+      <div id="lichNext"></div>
+    </div>
+    <div class="card"><div id="lichList"></div>
+      <p class="small muted">Lịch miễn phí theo Thông tư 52/2025/TT-BYT (bản tóm tắt), lịch dịch vụ là tùy chọn. Mỗi bệnh chọn mũi miễn phí hoặc mũi dịch vụ, không tiêm cả hai. Lịch bác sĩ hay điểm tiêm hẹn luôn được ưu tiên.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-luuy">
+    <div id="luuyAge"></div>
+    <div class="card">
+      <h2>Mốc phát triển</h2>
+      <div id="msList"></div>
+    </div>
+    <div class="card">
+      <h2>Dấu hiệu cần chú ý</h2>
+      <div id="signsRef"></div>
+    </div>
+    <div class="card">
+      <h2>Nguồn</h2>
+      <ul class="dots small">
+        <li>Chuẩn tăng trưởng trẻ em WHO 2006, bảng z-score bé gái (cân nặng, chiều dài/chiều cao, vòng đầu theo tuổi).</li>
+        <li>Lịch tiêm chủng mở rộng theo Thông tư 52/2025/TT-BYT (bản tóm tắt trên báo Tuổi Trẻ).</li>
+        <li>Dấu hiệu bất thường và mốc theo dõi: Sổ tay sức khỏe của bé (Quyển 1, 2) đã làm cho nhà mình, dựa trên WHO, AAP và Bộ Y tế.</li>
+      </ul>
+      <p class="small muted">App không đưa ra liều thuốc. Thuốc và liều dùng theo đơn, lời dặn của bác sĩ khám cho bé.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-log">
+    <div class="card">
+      <div class="chips" id="logFilter"></div>
+    </div>
+    <div class="card"><h2>Nhịp 7 ngày qua <small>0 giờ → 24 giờ</small></h2><div id="rhythm"></div></div>
+    <div style="text-align:center;margin:0 0 14px"><button class="btn sec" onclick="openReport()">📋 Báo cáo mang đi khám</button></div>
+    <div id="logList"></div>
+    <div style="text-align:center;margin:10px 0 20px"><button class="btn sec" id="bOlder">Xem thêm các ngày trước</button></div>
+  </section>
+  <div class="foot" id="foot"></div>
+</main>
+
+<nav id="nav">
+  <button data-v="home" class="on"><i>🏠</i>Hôm nay</button>
+  <button data-v="grow"><i>📈</i>Tăng trưởng</button>
+  <button data-v="lich"><i>💉</i>Lịch tiêm</button>
+  <button data-v="luuy"><i>💡</i>Lưu ý</button>
+  <button data-v="log"><i>📒</i>Nhật ký</button>
+</nav>
+
+<div id="mask"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+<div id="toast"></div>
+<div id="report"></div>
+<div id="gate"><div class="box" id="gateBox"></div></div>
+<script>
+// Chuẩn tăng trưởng trẻ em WHO 2006, bé gái: [L, M, S]; *_W theo tuần 0–13, *_M theo tháng (HFA_M từ 24 tháng).
+var WHO={"WFA_W":[[0.3809,3.2322,0.14171],[0.2671,3.3388,0.146],[0.2304,3.5693,0.14339],[0.2024,3.8352,0.1406],[0.1789,4.0987,0.13805],[0.1582,4.3476,0.13583],[0.1395,4.5793,0.13392],[0.1224,4.795,0.13228],[0.1065,4.9959,0.13087],[0.0918,5.1842,0.12966],[0.0779,5.3618,0.12861],[0.0648,5.5295,0.1277],[0.0525,5.6883,0.12691],[0.0407,5.8393,0.12622]],"WFA_M":[[0.3809,3.2322,0.14171],[0.1714,4.1873,0.13724],[0.0962,5.1282,0.13],[0.0402,5.8458,0.12619],[-0.005,6.4237,0.12402],[-0.043,6.8985,0.12274],[-0.0756,7.297,0.12204],[-0.1039,7.6422,0.12178],[-0.1288,7.9487,0.12181],[-0.1507,8.2254,0.12199],[-0.17,8.48,0.12223],[-0.1872,8.7192,0.12247],[-0.2024,8.9481,0.12268],[-0.2158,9.1699,0.12283],[-0.2278,9.387,0.12294],[-0.2384,9.6008,0.12299],[-0.2478,9.8124,0.12303],[-0.2562,10.0226,0.12306],[-0.2637,10.2315,0.12309],[-0.2703,10.4393,0.12315],[-0.2762,10.6464,0.12323],[-0.2815,10.8534,0.12335],[-0.2862,11.0608,0.1235],[-0.2903,11.2688,0.12369],[-0.2941,11.4775,0.1239],[-0.2975,11.6864,0.12414],[-0.3005,11.8947,0.12441],[-0.3032,12.1015,0.12472],[-0.3057,12.3059,0.12506],[-0.308,12.5073,0.12545],[-0.3101,12.7055,0.12587],[-0.312,12.9006,0.12633],[-0.3138,13.093,0.12683],[-0.3155,13.2837,0.12737],[-0.3171,13.4731,0.12794],[-0.3186,13.6618,0.12855],[-0.3201,13.8503,0.12919],[-0.3216,14.0385,0.12988],[-0.323,14.2265,0.13059],[-0.3243,14.414,0.13135],[-0.3257,14.601,0.13213],[-0.327,14.7873,0.13293],[-0.3283,14.9727,0.13376],[-0.3296,15.1573,0.1346],[-0.3309,15.341,0.13545],[-0.3322,15.524,0.1363],[-0.3335,15.7064,0.13716],[-0.3348,15.8882,0.138],[-0.3361,16.0697,0.13884],[-0.3374,16.2511,0.13968],[-0.3387,16.4322,0.14051],[-0.34,16.6133,0.14132],[-0.3414,16.7942,0.14213],[-0.3427,16.9748,0.14293],[-0.344,17.1551,0.14371],[-0.3453,17.3347,0.14448],[-0.3466,17.5136,0.14525],[-0.3479,17.6916,0.146],[-0.3492,17.8686,0.14675],[-0.3505,18.0445,0.14748],[-0.3518,18.2193,0.14821]],"LFA_W":[[1.0,49.1477,0.0379],[1.0,50.3298,0.03742],[1.0,51.512,0.03694],[1.0,52.4695,0.03669],[1.0,53.3809,0.03647],[1.0,54.2454,0.03627],[1.0,55.0642,0.03609],[1.0,55.8406,0.03593],[1.0,56.5767,0.03578],[1.0,57.2761,0.03564],[1.0,57.9436,0.03552],[1.0,58.5816,0.0354],[1.0,59.1922,0.0353],[1.0,59.7773,0.0352]],"LFA_M":[[1.0,49.1477,0.0379],[1.0,53.6872,0.0364],[1.0,57.0673,0.03568],[1.0,59.8029,0.0352],[1.0,62.0899,0.03486],[1.0,64.0301,0.03463],[1.0,65.7311,0.03448],[1.0,67.2873,0.03441],[1.0,68.7498,0.0344],[1.0,70.1435,0.03444],[1.0,71.4818,0.03452],[1.0,72.771,0.03464],[1.0,74.015,0.03479],[1.0,75.2176,0.03496],[1.0,76.3817,0.03514],[1.0,77.5099,0.03534],[1.0,78.6055,0.03555],[1.0,79.671,0.03576],[1.0,80.7079,0.03598],[1.0,81.7182,0.0362],[1.0,82.7036,0.03643],[1.0,83.6654,0.03666],[1.0,84.604,0.03688],[1.0,85.5202,0.03711],[1.0,86.4153,0.03734]],"HFA_M":[[1.0,85.7153,0.03764],[1.0,86.5904,0.03786],[1.0,87.4462,0.03808],[1.0,88.283,0.0383],[1.0,89.1004,0.03851],[1.0,89.8991,0.03872],[1.0,90.6797,0.03893],[1.0,91.443,0.03913],[1.0,92.1906,0.03933],[1.0,92.9239,0.03952],[1.0,93.6444,0.03971],[1.0,94.3533,0.03989],[1.0,95.0515,0.04006],[1.0,95.7399,0.04024],[1.0,96.4187,0.04041],[1.0,97.0885,0.04057],[1.0,97.7493,0.04073],[1.0,98.4015,0.04089],[1.0,99.0448,0.04105],[1.0,99.6795,0.0412],[1.0,100.3058,0.04135],[1.0,100.9238,0.0415],[1.0,101.5337,0.04164],[1.0,102.136,0.04179],[1.0,102.7312,0.04193],[1.0,103.3197,0.04206],[1.0,103.9021,0.0422],[1.0,104.4786,0.04233],[1.0,105.0494,0.04246],[1.0,105.6148,0.04259],[1.0,106.1748,0.04272],[1.0,106.7295,0.04285],[1.0,107.2788,0.04298],[1.0,107.8227,0.0431],[1.0,108.3613,0.04322],[1.0,108.8948,0.04334],[1.0,109.4233,0.04347]],"HC_W":[[1.0,33.8787,0.03496],[1.0,34.5529,0.03374],[1.0,35.2272,0.03251],[1.0,35.843,0.03231],[1.0,36.3761,0.03215],[1.0,36.8472,0.03202],[1.0,37.2711,0.03191],[1.0,37.6584,0.03182],[1.0,38.0167,0.03173],[1.0,38.3516,0.03166],[1.0,38.6673,0.03158],[1.0,38.9661,0.03152],[1.0,39.2501,0.03146],[1.0,39.521,0.0314]],"HC_M":[[1.0,33.8787,0.03496],[1.0,36.5463,0.0321],[1.0,38.2521,0.03168],[1.0,39.5328,0.0314],[1.0,40.5817,0.03119],[1.0,41.459,0.03102],[1.0,42.1995,0.03087],[1.0,42.829,0.03075],[1.0,43.3671,0.03063],[1.0,43.83,0.03053],[1.0,44.2319,0.03044],[1.0,44.5844,0.03035],[1.0,44.8965,0.03027],[1.0,45.1752,0.03019],[1.0,45.4265,0.03012],[1.0,45.6551,0.03006],[1.0,45.865,0.02999],[1.0,46.0598,0.02993],[1.0,46.2424,0.02987],[1.0,46.4152,0.02982],[1.0,46.5801,0.02977],[1.0,46.7384,0.02972],[1.0,46.8913,0.02967],[1.0,47.0391,0.02962],[1.0,47.1822,0.02957],[1.0,47.3204,0.02953],[1.0,47.4536,0.02949],[1.0,47.5817,0.02945],[1.0,47.7045,0.02941],[1.0,47.8219,0.02937],[1.0,47.934,0.02933],[1.0,48.041,0.02929],[1.0,48.1432,0.02926],[1.0,48.2408,0.02922],[1.0,48.3343,0.02919],[1.0,48.4239,0.02915],[1.0,48.5099,0.02912],[1.0,48.5926,0.02909],[1.0,48.6722,0.02906],[1.0,48.7489,0.02903],[1.0,48.8228,0.029],[1.0,48.8941,0.02897],[1.0,48.9629,0.02894],[1.0,49.0294,0.02891],[1.0,49.0937,0.02888],[1.0,49.156,0.02886],[1.0,49.2164,0.02883],[1.0,49.2751,0.0288],[1.0,49.3321,0.02878],[1.0,49.3877,0.02875],[1.0,49.4419,0.02873],[1.0,49.4947,0.0287],[1.0,49.5464,0.02868],[1.0,49.5969,0.02865],[1.0,49.6464,0.02863],[1.0,49.6947,0.02861],[1.0,49.7421,0.02859],[1.0,49.7885,0.02856],[1.0,49.8341,0.02854],[1.0,49.8789,0.02852],[1.0,49.9229,0.0285]]};
+// ---- Lịch theo mốc tuổi (lấy từ Sổ tay sức khỏe của bé, Quyển 1). mo = số tháng tính từ ngày sinh.
+// Ngày cụ thể đều tự tính từ ngày sinh trong Cài đặt.
+var MILES = [
+ {id:"m0", mo:0, age:"Tháng đầu", sub:"Từ lúc sinh đến trước 1 tháng tuổi",
+  kham:["Khám sơ sinh, tiêm vitamin K","Đo thính lực lúc 24–48 giờ","Lấy máu gót chân, tốt nhất lúc 48 giờ","Đo SpO2 sàng lọc tim bẩm sinh","Khám sau xuất viện lúc 3–5 ngày: vàng da, cân nặng, bú","Khoảng 2 tuần: bé lấy lại cân nặng lúc sinh"],
+  free:["Viêm gan B sơ sinh (trong 24 giờ đầu)","BCG phòng lao (trong tháng đầu)"], svc:[],
+  ms:[], ask:["Vàng da, cân nặng so với lúc sinh","Kết quả máu gót chân, ngày trả kết quả","Kết quả đo thính lực","Có cần bổ sung vitamin D cho bé không"],
+  notes:["Bú mẹ 8–12 cữ mỗi ngày; từ 6 tã ướt mỗi ngày sau tuần đầu; rốn khô, rụng trong 1–3 tuần.","Quấn bé để hai chân co và dạng tự do, không quấn duỗi thẳng chân."]},
+ {id:"m1", mo:1, age:"1 tháng", sub:"Gồm cả mốc 6 tuần",
+  kham:["Khám định kỳ: cân đo, tim, thóp","Khám khớp háng","Khám tắc lệ đạo","Xem sẹo BCG và màu phân","Đo lại thính lực nếu lần đầu chưa đạt","Siêu âm khớp háng quanh 6 tuần nếu có yếu tố nguy cơ"],
+  free:[], svc:[], ms:["Nhìn vào mặt người, giật mình với tiếng động lớn"],
+  ask:["Khớp háng: bé gái là một yếu tố nguy cơ, có cần siêu âm không","Tắc lệ đạo: cách xoa bóp, khi nào cần khám mắt","Vitamin D"],
+  notes:["Từ 6 tuần tuổi là tuổi sớm nhất cho 6 trong 1, rota, phế cầu dịch vụ.","Nên hẹn sẵn điểm tiêm cho mũi 2 tháng."]},
+ {id:"m2", mo:2, age:"2 tháng", sub:"Loạt mũi tiêm đầu tiên",
+  kham:["Khám định kỳ, khám trước tiêm"],
+  free:["5 trong 1 (DPT-VGB-Hib) mũi 1","Bại liệt uống lần 1","Rota lần 1"],
+  svc:["6 trong 1 mũi 1","Rota liều 1","Phế cầu mũi 1","Não mô cầu B mũi 1"],
+  ms:["Cười đáp lại khi được nói chuyện","Ngẩng đầu khi nằm sấp"],
+  ask:["Chọn lịch miễn phí hay dịch vụ","Tiêm mấy mũi trong một ngày"],
+  notes:["Mỗi bệnh chọn mũi miễn phí hoặc mũi dịch vụ, không tiêm cả hai.","Sau tiêm ở lại điểm tiêm 30 phút, theo dõi ở nhà 1–2 ngày."]},
+ {id:"m3", mo:3, age:"3 tháng", sub:"Mũi thứ hai",
+  kham:["Khám trước tiêm"],
+  free:["5 trong 1 mũi 2","Bại liệt uống lần 2","Rota lần 2"],
+  svc:["6 trong 1 mũi 2","Rota liều 2","Phế cầu mũi 2"],
+  ms:[], ask:["Phản ứng sau mũi 2 tháng (nếu có)"],
+  notes:["Nếu thính lực vẫn chưa đạt: cần chẩn đoán xong trước 3 tháng tuổi.","Mũi 2 cách mũi 1 ít nhất 1 tháng; tiêm muộn vài ngày không phải tiêm lại từ đầu.","Sau uống rota: từng cơn khóc thét co chân, nôn, phân nhầy máu thì đi khám trong ngày."]},
+ {id:"m4", mo:4, age:"4 tháng", sub:"Mũi thứ ba",
+  kham:["Khám định kỳ"],
+  free:["5 trong 1 mũi 3","Bại liệt uống lần 3"],
+  svc:["6 trong 1 mũi 3","Phế cầu mũi 3","Não mô cầu B mũi 2"],
+  ms:["Giữ đầu vững khi được bế","Cười thành tiếng, với lấy đồ vật"],
+  ask:["Giấc ngủ","Dấu hiệu sẵn sàng ăn dặm"],
+  notes:["Rota miễn phí phải xong trước 6 tháng tuổi; RotaTeq dịch vụ xong trước 32 tuần tuổi."]},
+ {id:"m5", mo:5, age:"5 tháng", sub:"Bại liệt tiêm",
+  kham:["Khám trước tiêm"],
+  free:["Bại liệt tiêm (IPV) mũi 1"], svc:[], ms:[],
+  ask:["Đã tiêm 6 trong 1 thì có cần IPV không"],
+  notes:["6 trong 1 đã gồm thành phần bại liệt tiêm; nếu bé tiêm 6 trong 1, hỏi điểm tiêm về mũi IPV."]},
+ {id:"m6", mo:6, age:"6 tháng", sub:"Bắt đầu ăn dặm",
+  kham:["Khám định kỳ","Bắt đầu ăn dặm"],
+  free:[], svc:["Cúm mũi 1","Cúm mũi 2 (sau mũi 1 ít nhất 4 tuần)","Não mô cầu BC mũi 1","Não mô cầu BC mũi 2 (sau 6–8 tuần)"],
+  ms:["Lật sấp","Bập bẹ, quay đầu theo tiếng gọi"],
+  ask:["Ăn dặm, bổ sung sắt","Răng đầu tiên"],
+  notes:["Cúm: năm đầu 2 mũi, sau đó mỗi năm 1 mũi trước mùa cúm."]},
+ {id:"m9", mo:9, age:"9 tháng", sub:"Sởi và bại liệt tiêm mũi 2",
+  kham:["Khám định kỳ","Sàng lọc phát triển"],
+  free:["Sởi mũi 1","IPV mũi 2"],
+  svc:["Não mô cầu ACYW mũi 1 (Menactra)","Thủy đậu (loại dùng từ 9 tháng)"],
+  ms:["Ngồi vững không cần đỡ","Nhặt đồ nhỏ bằng ngón cái và ngón trỏ","Bò (một số trẻ bỏ qua bò)"],
+  ask:["Sàng lọc phát triển","An toàn trong nhà"],
+  notes:["Menactra dưới 24 tháng: 2 mũi cách nhau 3 tháng.","MMR dịch vụ tiêm sau sởi miễn phí ít nhất 1 tháng."]},
+ {id:"m12", mo:12, age:"12 tháng", sub:"Sinh nhật 1 tuổi",
+  kham:["Khám định kỳ","Khám mắt (nhãn nhi) nếu còn chảy nước mắt","Hỏi xét nghiệm thiếu máu"],
+  free:["Viêm não Nhật Bản mũi 1","Viêm não Nhật Bản mũi 2 (1–2 tuần sau mũi 1)"],
+  svc:["MMR","Thủy đậu mũi 1","Viêm gan A mũi 1","Nhắc phế cầu","Nhắc não mô cầu B"],
+  ms:["Vẫy tay tạm biệt, gọi “ba”, “mẹ” có nghĩa","Đứng vịn, đi vài bước"],
+  ask:["Thiếu máu","Tắc lệ đạo: có cần thông lệ đạo không"],
+  notes:["Viêm não Nhật Bản: chọn loại miễn phí (3 mũi) hoặc Imojev dịch vụ (2 mũi), không tiêm cả hai.","Thủy đậu mũi 2 cách mũi 1 ít nhất 3 tháng; viêm gan A mũi 2 sau 6–8 tháng."]},
+ {id:"m15", mo:15, age:"15 tháng", sub:"Khám định kỳ",
+  kham:["Khám định kỳ"], free:[], svc:["Nhắc phế cầu nếu chưa xong","Thủy đậu mũi 2 (nếu đã cách mũi 1 ít nhất 3 tháng)"],
+  ms:["Tự đi vững","Chỉ tay vào thứ mình muốn"], ask:["Phế cầu đã đủ mũi chưa"], notes:[]},
+ {id:"m18", mo:18, age:"18 tháng", sub:"Mũi nhắc",
+  kham:["Khám định kỳ, mốc ngôn ngữ","Sàng lọc tự kỷ (M-CHAT)"],
+  free:["Nhắc DPT","Sởi-rubella (MR)"], svc:["Nhắc 6 trong 1 (16–18 tháng)","Viêm gan A mũi 2"],
+  ms:["Nói khoảng 10–20 từ","Làm theo lệnh đơn giản không cần ra hiệu"],
+  ask:["Đã tiêm MMR thì có cần MR không","Ngôn ngữ"], notes:["Nhắc 6 trong 1 thay cho nhắc DPT miễn phí."]},
+ {id:"m24", mo:24, age:"24 tháng", sub:"Sinh nhật 2 tuổi",
+  kham:["Khám định kỳ","Sàng lọc tự kỷ lần 2","Khám răng"],
+  free:["Viêm não Nhật Bản mũi 3 (khoảng 1 năm sau mũi 1)"], svc:["Thương hàn (từ 2 tuổi)","Cúm nhắc hằng năm"],
+  ms:["Ghép 2 từ, ví dụ “mẹ bế”","Chạy, đá bóng"], ask:["Khám răng"], notes:[]}
+];
+
+// Ngày Tết đã biết (mùng 1 âm lịch) để nhắc hẹn trước hoặc sau Tết.
+var TET = [{d:"2027-02-06", name:"Tết Đinh Mùi"}];
+
+// ---- Dấu hiệu bất thường, 3 mức (Sổ tay Quyển 2, trang dán tủ lạnh)
+var SIGNS = [
+ {id:"tim", lv:"red", t:"Tím môi, ngừng thở, thở rên, rút lõm ngực"},
+ {id:"cogiat", lv:"red", t:"Co giật, mềm nhũn, không đánh thức được"},
+ {id:"nonxanh", lv:"red", t:"Nôn ra dịch xanh, hoặc bụng chướng căng"},
+ {id:"xuathuyet", lv:"red", t:"Nổi chấm xuất huyết (ấn không mất), thóp phồng"},
+ {id:"phanve", lv:"red", t:"Sau tiêm: khó thở, sưng mặt môi, nổi mề đay khắp người"},
+ {id:"bukem", lv:"orange", t:"Bỏ bú hoặc bú kém rõ"},
+ {id:"itta", lv:"orange", t:"Ít tã ướt, nước tiểu vàng sẫm"},
+ {id:"thonhanh", lv:"orange", t:"Thở nhanh trên 60 lần/phút khi nằm yên (đếm đủ 1 phút)"},
+ {id:"vangda", lv:"orange", t:"Vàng da đậm dần, lan xuống bụng, chân"},
+ {id:"non", lv:"orange", t:"Nôn nhiều lần, tiêu chảy, phân có máu"},
+ {id:"ronmu", lv:"orange", t:"Rốn hoặc góc mắt sưng đỏ, có mủ, mùi hôi"},
+ {id:"rota", lv:"orange", t:"Sau uống rota: từng cơn khóc thét co chân, nôn, phân nhầy máu"},
+ {id:"sautiem", lv:"orange", t:"Sau tiêm: khóc thét trên 3 giờ"},
+ {id:"likhoc", lv:"orange", t:"Khó đánh thức, khóc thét không dỗ được"},
+ {id:"tro", lv:"yellow", t:"Nôn trớ nhẹ sau bú"},
+ {id:"ham", lv:"yellow", t:"Hăm tã, nổi mụn sữa"},
+ {id:"nghet", lv:"yellow", t:"Nghẹt mũi nhẹ, hắt hơi"},
+ {id:"chotiem", lv:"yellow", t:"Sưng đỏ chỗ tiêm, quấy nhẹ 1–2 ngày sau tiêm"},
+ {id:"ghen", lv:"yellow", t:"Chảy nước mắt, ghèn nhẹ"}
+];
+var LV = {
+ red:{name:"ĐỎ", act:"Gọi 115 hoặc đưa bé đến cấp cứu ngay, rồi báo bố mẹ."},
+ orange:{name:"CAM", act:"Đưa bé đi khám trong ngày, báo bố mẹ ngay."},
+ yellow:{name:"VÀNG", act:"Ghi lại, hỏi bác sĩ ở lần khám tới."}
+};
+
+// ---- Theo dõi mỗi ngày (Sổ tay Quyển 2)
+var DAILY = [
+ ["Bú","Bú mẹ 8–12 cữ mỗi ngày, bú xong thư thái","Bỏ 2 cữ liền, bú yếu, ngủ li bì không dậy bú"],
+ ["Tã ướt","Từ 6 tã trở lên mỗi ngày sau tuần đầu","Ít hơn 6 tã, nước tiểu vàng sẫm"],
+ ["Phân","Vàng, sệt hoặc lỏng có hạt (trẻ bú mẹ)","Phân bạc màu, có máu, đi ngoài nhiều nước"],
+ ["Nhiệt độ (ở nách)","36,5–37,5°C","Từ 37,5°C hoặc dưới 36,5°C (đo lại sau 15 phút)"],
+ ["Da","Hồng, vàng nhẹ ở mặt vài ngày đầu","Vàng lan xuống bụng, chân; còn vàng sau 2 tuần tuổi"],
+ ["Rốn","Khô, rụng trong 1–3 tuần","Đỏ quanh rốn, có mủ, mùi hôi"],
+ ["Ngủ","Nằm ngửa, đệm phẳng, không gối, không chăn dày","Khó đánh thức, khóc thét không dỗ được"]
+];
+
+var STOOL = [["vang","Vàng"],["xanh","Xanh"],["nau","Nâu"],["bac","Bạc màu, trắng"],["mau","Có máu"],["nuoc","Toàn nước"]];
+var WHO_LIST = ["Bố","Mẹ","Bà nội","Ông nội","Bà ngoại","Ông ngoại"];
+
+// ===================================================== tiện ích
+var $ = function (s, el) { return (el || document).querySelector(s); };
+var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function parseT(t) { // "yyyy-MM-dd HH:mm" hoặc "yyyy-MM-dd" -> Date giờ máy
+  var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(t || '');
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+}
+function fmtT(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function fmtD(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function vnD(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function vnDM(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function daysBetween(a, b) { return Math.round((dayStart(b) - dayStart(a)) / 86400000); }
+function addMonths(d, n) {
+  var y = d.getFullYear(), m = d.getMonth() + n, day = d.getDate();
+  var last = new Date(y, m + 1, 0).getDate();
+  return new Date(y, m, Math.min(day, last));
+}
+function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function num(v) { if (v == null || v === '') return null; var x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : null; }
+function vn(x, dec) { if (x == null) return ''; return (dec == null ? String(x) : x.toFixed(dec)).replace('.', ','); }
+function dur(min) {
+  min = Math.max(0, Math.round(min));
+  var h = Math.floor(min / 60), m = min % 60;
+  return h ? (h + ' giờ' + (m ? ' ' + m + ' phút' : '')) : (m + ' phút');
+}
+function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function toast(msg, ms, actions) {
+  var t = $('#toast'); t.innerHTML = '<span>' + esc(msg) + '</span>';
+  (actions || []).forEach(function (a) { var b = document.createElement('button'); b.className = 'tbtn'; b.textContent = a[0]; b.onclick = function () { t.style.display = 'none'; a[1](); }; t.appendChild(b); });
+  t.style.display = 'flex';
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = 'none'; }, ms || (actions ? 6000 : 2600));
+}
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem('be_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('be_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ===================================================== trạng thái
+var S = { settings: null, logs: [], marks: {}, queue: LS.get('queue', []), who: LS.get('who', ''), pin: LS.get('pin', ''),
+  view: 'home', gInd: 'wfa', gRange: 'auto', logFilter: 'all', oldest: null, noMore: false, loaded: false };
+
+function dob() { return parseT(S.settings && S.settings.ngaySinh) || now(); }
+function now() { return window.__NOW ? new Date(window.__NOW) : new Date(); }
+function ageDaysAt(d) { return (d - dob()) / 86400000; }
+
+// ===================================================== máy chủ
+// Hai cách nối máy chủ: chạy trong Apps Script (google.script.run), hoặc giao diện trên GitHub Pages
+// gọi Apps Script qua fetch. Mã máy chủ lấy từ link "#k=..." mà bố mẹ gửi, lưu trên máy này.
+function apiId() { return LS.get('api', ''); }
+function apiUrl() { return 'https://script.google.com/macros/s/' + apiId() + '/exec'; }
+function call(action, payload) {
+  return new Promise(function (resolve, reject) {
+    var done = function (r) {
+      if (r && r.ok) resolve(r);
+      else if (r && r.err === 'pin') { showPin(); reject(new Error('pin')); }
+      else reject(new Error((r && r.err) || 'Lỗi không rõ'));
+    };
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(done).withFailureHandler(function (e) { reject(e || new Error('Mất kết nối')); }).api(action, payload || {}, S.pin);
+      return;
+    }
+    if (!apiId()) { showSetup(); reject(new Error('Chưa có link của gia đình')); return; }
+    fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: action, p: payload || {}, pin: S.pin }) })
+      .then(function (res) { if (!res.ok) throw new Error('Máy chủ trả lỗi ' + res.status); return res.json(); })
+      .then(done, function (e) { reject(new Error(navigator.onLine === false ? 'Đang mất mạng' : (e && e.message) || 'Mất kết nối')); });
+  });
+}
+function readHashKey() {
+  var m = /[#&]k=([A-Za-z0-9_\-]{20,})/.exec(location.hash || '');
+  if (m) { LS.set('api', m[1]); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+}
+function showLinkBox() { openSheet('<h3>Link cho người nhà</h3><p class="small muted">Giữ ngón tay vào ô để chọn và sao chép.</p><input class="in" readonly value="' + esc(familyLink()) + '" onfocus="this.select()"><div class="sbar"><button class="btn sec" onclick="closeSheet()">Đóng</button></div>'); }
+function familyLink() { return location.origin + location.pathname + '#k=' + apiId(); }
+function showSetup() {
+  if ($('#gate').classList.contains('on')) return;
+  $('#gate').classList.add('on');
+  $('#gateBox').innerHTML = '<div style="text-align:center;font-size:48px">🐰</div><h3 style="text-align:center">Mở bằng link của gia đình</h3><p class="small muted" style="text-align:center">Hãy mở đúng link bố mẹ bé gửi, hoặc dán link đó vào ô dưới.</p><input class="in" id="g-link" placeholder="Dán link vào đây" autocomplete="off"><div class="sbar"><button class="btn" id="gLink">Mở</button></div>';
+  $('#gLink').onclick = function () {
+    var m = /[#&]k=([A-Za-z0-9_\-]{20,})/.exec($('#g-link').value) || /\/s\/([A-Za-z0-9_\-]{20,})\//.exec($('#g-link').value);
+    if (!m) { toast('Link chưa đúng'); return; }
+    LS.set('api', m[1]); $('#gate').classList.remove('on'); load().then(function () { if (S.loaded && !S.who) askWho(); });
+  };
+}
+var lastVer = null;
+function pollVer() {
+  if (document.visibilityState !== 'visible' || flushing || S.queue.length || !S.loaded) return;
+  call('ver').then(function (r) { if (lastVer !== null && r.ver !== lastVer) load(true); lastVer = r.ver; }).catch(function () {});
+}
+function setSync(st) { var e = $('#sync'); e.className = 'sync ' + st; e.title = {ok:'Đã đồng bộ',busy:'Đang lưu…',err:'Chưa lưu được, sẽ thử lại'}[st] || ''; }
+
+function load(quiet) {
+  if (!quiet) setSync('busy');
+  return call('load').then(function (r) {
+    S.settings = r.settings; S.marks = r.marks || {}; S.hasPin = r.hasPin; if (r.ver) lastVer = r.ver;
+    var keep = S.logs.filter(function (x) { return S.oldest && x.t < r.cutoff; }); // giữ phần đã tải thêm
+    S.logs = mergeLogs(r.logs.concat(keep));
+    if (!S.oldest || S.oldest > r.cutoff) S.oldest = r.cutoff;
+    S.loaded = true; LS.set('cache', { settings: S.settings, logs: S.logs, marks: S.marks, oldest: S.oldest });
+    applyQueue(); render(); setSync(S.queue.length ? 'busy' : 'ok');
+    flush();
+  }).catch(function (e) { if (e.message !== 'pin') { setSync('err'); if (!quiet) toast('Chưa tải được: ' + e.message); } });
+}
+function mergeLogs(arr) {
+  var m = {}; arr.forEach(function (x) { m[x.id] = x; });
+  return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
+}
+function applyQueue() {
+  S.queue.forEach(function (q) {
+    if (q.op === 'add' || q.op === 'update') { q.rec._pend = true; S.logs = mergeLogs(S.logs.filter(function (x) { return x.id !== q.rec.id; }).concat([q.rec])); }
+    else if (q.op === 'del') S.logs = S.logs.filter(function (x) { return x.id !== q.id; });
+    else if (q.op === 'mark') { if (q.p.date) S.marks[q.p.key] = { date: q.p.date, note: q.p.note, who: q.p.who, _pend: true }; else delete S.marks[q.p.key]; }
+  });
+}
+function enqueue(q) { S.queue.push(q); LS.set('queue', S.queue); applyQueue(); render(); flush(); }
+var flushing = false;
+function flush() {
+  if (flushing || !S.queue.length) return;
+  flushing = true; setSync('busy');
+  var q = S.queue[0], p;
+  if (q.op === 'add') p = call('add', { rec: strip(q.rec) });
+  else if (q.op === 'update') p = call('update', { rec: strip(q.rec) });
+  else if (q.op === 'del') p = call('del', { id: q.id });
+  else p = call('mark', q.p);
+  p.then(function (r) {
+    S.queue.shift(); LS.set('queue', S.queue); if (r.ver) lastVer = r.ver;
+    if (r.rec) S.logs = mergeLogs(S.logs.filter(function (x) { return x.id !== r.rec.id; }).concat([r.rec]));
+    if (r.mark && !r.mark.removed) S.marks[r.mark.key] = r.mark;
+    flushing = false; render();
+    if (S.queue.length) flush(); else setSync('ok');
+  }).catch(function (e) {
+    flushing = false;
+    if (e.message === 'pin') return;
+    if (/không hợp lệ|Không tìm thấy|quá dài/.test(e.message)) { // lỗi dữ liệu: bỏ thao tác này
+      S.queue.shift(); LS.set('queue', S.queue); toast('Không lưu được: ' + e.message, 4500); load(true); return;
+    }
+    setSync('err'); setTimeout(flush, 15000);
+  });
+}
+function strip(rec) { var o = {}; for (var k in rec) if (k[0] !== '_') o[k] = rec[k]; return o; }
+
+// ===================================================== tuổi
+function ageText(at) {
+  at = at || now();
+  var b = dob(), d = daysBetween(b, at);
+  if (d < 0) return 'Chưa sinh';
+  if (d === 0) return 'Ngày sinh';
+  var months = 0; while (addMonths(b, months + 1) <= dayStart(at)) months++;
+  if (months === 0) {
+    var w = Math.floor(d / 7), r = d % 7;
+    return d + ' ngày tuổi' + (w ? ' (' + w + ' tuần' + (r ? ' ' + r + ' ngày' : '') + ')' : '');
+  }
+  var rest = daysBetween(addMonths(b, months), at);
+  if (months < 24) return months + ' tháng' + (rest ? ' ' + rest + ' ngày' : '') + ' tuổi';
+  var y = Math.floor(months / 12), mm = months % 12;
+  return y + ' tuổi' + (mm ? ' ' + mm + ' tháng' : '');
+}
+function shortAge(days) {
+  if (days < 1) return 'lúc sinh';
+  if (days < 61) return Math.round(days) + ' ngày';
+  var mo = days / 30.4375; if (mo < 24) return vn(Math.floor(mo * 10) / 10) + ' tháng';
+  return vn(Math.floor(mo / 12 * 10) / 10) + ' tuổi';
+}
+
+// ===================================================== chuẩn WHO
+function lmsAt(ind, days) {
+  var tbl, x;
+  if (days < 0) days = 0;
+  if (days <= 91) { tbl = WHO[{ wfa: 'WFA_W', lfa: 'LFA_W', hc: 'HC_W' }[ind]]; x = days / 7; }
+  else {
+    var mo = Math.min(days / 30.4375, 60);
+    if (ind === 'lfa' && mo >= 24) { tbl = WHO.HFA_M; x = mo - 24; }
+    else { tbl = WHO[{ wfa: 'WFA_M', lfa: 'LFA_M', hc: 'HC_M' }[ind]]; x = mo; }
+  }
+  var i = Math.min(Math.floor(x), tbl.length - 2), f = Math.min(x - i, 1);
+  var a = tbl[i], c = tbl[i + 1];
+  return [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, a[2] + (c[2] - a[2]) * f];
+}
+function valAt(lms, z) { var L = lms[0], M = lms[1], S2 = lms[2]; return L ? M * Math.pow(1 + L * S2 * z, 1 / L) : M * Math.exp(S2 * z); }
+function zOf(ind, days, x) {
+  var p = lmsAt(ind, days), L = p[0], M = p[1], S2 = p[2];
+  var z = L ? (Math.pow(x / M, L) - 1) / (L * S2) : Math.log(x / M) / S2;
+  if (ind === 'wfa' && Math.abs(z) > 3) { // điều chỉnh của WHO cho |z| > 3
+    if (z > 3) { var s3 = valAt(p, 3), d = s3 - valAt(p, 2); z = 3 + (x - s3) / d; }
+    else { var n3 = valAt(p, -3), d2 = valAt(p, -2) - n3; z = -3 + (x - n3) / d2; }
+  }
+  return z;
+}
+function pctOf(z) { // phân phối chuẩn
+  var t = 1 / (1 + 0.2316419 * Math.abs(z)), dd = 0.3989423 * Math.exp(-z * z / 2);
+  var p = dd * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return (z > 0 ? 1 - p : p) * 100;
+}
+var IND = {
+  wfa: { name: 'Cân nặng', unit: 'kg', key: 'kg', dec: 2 },
+  lfa: { name: 'Chiều dài', unit: 'cm', key: 'cm', dec: 1 },
+  hc: { name: 'Vòng đầu', unit: 'cm', key: 'vd', dec: 1 }
+};
+function zText(z) {
+  var p = pctOf(z);
+  var ps = p < 1 ? 'dưới 1' : p > 99 ? 'trên 99' : String(Math.round(p));
+  return 'bách phân vị ' + ps + ' (z ' + (z >= 0 ? '+' : '') + vn(z, 1) + ')';
+}
+function zLabel(ind, z) {
+  if (z < -3) return { lv: 'orange', t: 'thấp hơn nhiều so với chuẩn (dưới −3)' };
+  if (z < -2) return { lv: 'orange', t: 'dưới khoảng bình thường (dưới −2)' };
+  if (z > 3) return { lv: 'orange', t: 'cao hơn nhiều so với chuẩn (trên +3)' };
+  if (z > 2) return { lv: ind === 'lfa' ? 'yellow' : 'orange', t: 'trên khoảng bình thường (trên +2)' };
+  return { lv: 'ok', t: 'trong khoảng bình thường' };
+}
+function measures() { // các lần cân đo, cũ đến mới
+  return S.logs.filter(function (x) { return x.type === 'can'; }).map(function (x) {
+    var d = parseT(x.t), days = ageDaysAt(d);
+    var o = { rec: x, d: d, days: days, v: {}, z: {} };
+    ['wfa', 'lfa', 'hc'].forEach(function (k) {
+      var v = num(x.d[IND[k].key]);
+      if (v != null && v > 0 && days >= -1) { o.v[k] = v; o.z[k] = zOf(k, Math.max(days, 0), v); }
+    });
+    return o;
+  }).sort(function (a, b) { return a.d - b.d; });
+}
+
+// ===================================================== lịch theo mốc
+function schedule() {
+  var b = dob(), t = dayStart(now());
+  return MILES.map(function (m, idx) {
+    var due = dayStart(addMonths(b, m.mo));
+    var next = MILES[idx + 1] ? dayStart(addMonths(b, MILES[idx + 1].mo)) : addMonths(due, 12);
+    var items = [];
+    m.kham.forEach(function (x, i) { items.push({ key: m.id + '-k' + i, kind: 'k', t: x }); });
+    m.free.forEach(function (x, i) { items.push({ key: m.id + '-f' + i, kind: 'f', t: x }); });
+    m.svc.forEach(function (x, i) { items.push({ key: m.id + '-s' + i, kind: 's', t: x }); });
+    items.forEach(function (it) { it.done = S.marks[it.key]; });
+    var vx = items.filter(function (it) { return it.kind !== 'k'; });
+    var visit = S.marks[m.id + '-visit'];
+    var anyDone = visit || items.some(function (it) { return it.done; });
+    var st;
+    if (m.id === 'm0') st = t < next ? 'now' : (anyDone ? 'done' : 'late');
+    else if (anyDone) st = 'done';
+    else if (t < addDays(due, -14)) st = 'future';
+    else if (t < due) st = 'soon';
+    else if (t <= addDays(due, 14)) st = 'now';
+    else st = 'late';
+    var tet = TET.filter(function (x) { var td = parseT(x.d); return Math.abs(daysBetween(due, td)) <= 3; })[0];
+    return { m: m, due: due, next: next, items: items, vx: vx, visit: visit, st: st, tet: tet };
+  });
+}
+var ST_TAG = { done: ['done', 'Đã làm'], soon: ['soon', 'Sắp tới'], now: ['now', 'Đến hạn'], late: ['late', 'Chưa ghi'], future: ['k', ''] };
+
+// ===================================================== cảnh báo tự động
+function alerts() {
+  var out = [], N = now(), b = dob(), ageD = ageDaysAt(N), ageDay = daysBetween(b, N);
+  function add(lv, title, body, extra) { out.push({ lv: lv, title: title, body: body, extra: extra || '' }); }
+  var since = function (h) { var c = new Date(N - h * 3600000); return S.logs.filter(function (x) { var d = parseT(x.t); return d >= c && d <= N; }); };
+
+  // 1. Triệu chứng đã ghi
+  since(24).filter(function (x) { return x.type === 'trieuchung'; }).forEach(function (x) {
+    var d = parseT(x.t), ids = (x.d.s || []);
+    ['red', 'orange'].forEach(function (lv) {
+      var hit = SIGNS.filter(function (s) { return s.lv === lv && ids.indexOf(s.id) >= 0; });
+      if (hit.length && (lv === 'orange' || (N - d) < 12 * 3600000)) add(lv, (lv === 'red' ? 'Dấu hiệu nguy hiểm' : 'Cần đi khám trong ngày') + ' (ghi lúc ' + hm(d) + ')', hit.map(function (s) { return s.t; }).join('; ') + '. ' + LV[lv].act);
+    });
+  });
+
+  // 2. Nhiệt độ
+  var temps = S.logs.filter(function (x) { return x.type === 'nhiet' && num(x.d.c) != null; })
+    .map(function (x) { return { d: parseT(x.t), c: num(x.d.c), rec: x }; }).filter(function (o) { return o.d <= N; })
+    .sort(function (a, c) { return c.d - a.d; });
+  var lt = temps[0];
+  if (lt && N - lt.d < 12 * 3600000) {
+    var c = lt.c, ago = ' lúc ' + hm(lt.d) + (daysBetween(lt.d, N) ? ' ' + vnDM(lt.d) : ''), cs = vn(c, 1) + '°C' + ago;
+    var a3 = ageDaysAt(lt.d) < 91;
+    if (a3 && c >= 38) add('red', 'Sốt ' + cs, 'Bé dưới 3 tháng sốt từ 38°C: đưa bé đi khám ngay (cấp cứu nhi), không tự cho uống thuốc hạ sốt khi bác sĩ chưa dặn.');
+    else if (!a3 && c >= 40) add('red', 'Sốt cao ' + cs, 'Sốt từ 40°C: đưa bé đi khám ngay.');
+    else if (!a3 && c >= 38.9) add('orange', 'Sốt ' + cs, 'Đưa bé đi khám trong ngày. Thuốc hạ sốt và liều dùng theo lời dặn của bác sĩ.');
+    else if (c >= 37.5) add('yellow', 'Nhiệt độ ' + cs, 'Cao hơn mức bình thường 36,5–37,5°C. Cởi bớt áo, đo lại ở nách sau 15 phút và ghi vào app.' + (!a3 ? ' Bé mệt, li bì, bú kém hoặc có dấu hiệu khác thì đưa đi khám.' : ''));
+    else if (c < 35.5) add('red', 'Nhiệt độ thấp ' + cs, 'Thân nhiệt dưới 35,5°C là dấu hiệu nguy hiểm: ủ ấm, da kề da và đưa bé đi khám ngay.');
+    else if (c < 36.5) add('yellow', 'Nhiệt độ hơi thấp ' + cs, 'Giữ ấm cho bé (da kề da, thêm một lớp áo), đo lại sau 15 phút.');
+    // sốt kéo dài
+    var fev = temps.filter(function (o) { return o.c >= 38 && N - o.d < 72 * 3600000; });
+    if (fev.length >= 2 && (fev[0].d - fev[fev.length - 1].d) >= 24 * 3600000)
+      add('orange', 'Sốt kéo dài trên 24 giờ', 'Có nhiều lần đo từ 38°C trong hơn 1 ngày (từ ' + hm(fev[fev.length - 1].d) + ' ' + vnDM(fev[fev.length - 1].d) + '). Trẻ dưới 2 tuổi sốt hơn 24 giờ nên được bác sĩ khám.');
+  }
+
+  // 3. Phân bất thường
+  since(48).filter(function (x) { return x.type === 'ta' && (x.d.mau === 'bac' || x.d.mau === 'mau'); }).slice(0, 1).forEach(function (x) {
+    add('orange', (x.d.mau === 'bac' ? 'Phân bạc màu' : 'Phân có máu') + ' (ghi lúc ' + hm(parseT(x.t)) + ' ' + vnDM(parseT(x.t)) + ')', 'Đưa bé đi khám trong ngày, mang theo ảnh tã nếu có.');
+  });
+
+  // 4. Bú và tã (chỉ khi nhà mình đang ghi đều)
+  var feeds = S.logs.filter(function (x) { return (x.type === 'bume' || x.type === 'binh') && parseT(x.t) <= N; });
+  var f24 = since(24).filter(function (x) { return x.type === 'bume' || x.type === 'binh'; });
+  if (ageD < 61 && feeds.length) {
+    var lastF = parseT(feeds[0].t), gap = (N - lastF) / 60000;
+    var sleeping = ongoingSleep();
+    if (f24.length >= 3 && gap > 4 * 60)
+      add('yellow', 'Đã ' + dur(gap) + ' chưa ghi cữ bú', 'Lần bú gần nhất lúc ' + hm(lastF) + '. Trẻ dưới 2 tháng thường bú 8–12 cữ mỗi ngày. Nếu bé ngủ li bì, khó đánh thức để bú thì xem dấu hiệu mức cam.' + (sleeping ? ' (Bé đang ngủ từ ' + hm(parseT(sleeping.t)) + '.)' : ''));
+    var earliest = f24.length ? parseT(f24[f24.length - 1].t) : null;
+    if (f24.length >= 3 && earliest && (N - earliest) >= 20 * 3600000 && f24.length < 8)
+      add('yellow', '24 giờ qua mới ghi ' + f24.length + ' cữ bú', 'Trẻ dưới 2 tháng thường bú 8–12 cữ mỗi ngày. Có thể nhà mình ghi thiếu; nếu bé bú ít thật, theo dõi tã ướt và báo bác sĩ.');
+  }
+  var t24 = since(24).filter(function (x) { return x.type === 'ta'; });
+  if (ageDay >= 6 && ageD < 183 && t24.length >= 3 && (N - parseT(t24[t24.length - 1].t)) >= 20 * 3600000) {
+    var wet = t24.filter(function (x) { return x.d.loai === 'uot' || x.d.loai === 'ca2'; }).length;
+    if (wet < 6) add('yellow', '24 giờ qua có ' + wet + ' tã ướt', 'Sau tuần đầu, bé thường có từ 6 tã ướt mỗi ngày. Ít hơn 6 tã, nước tiểu vàng sẫm thì báo bác sĩ (có thể nhà mình ghi thiếu).');
+  }
+
+  // 5. Tăng trưởng
+  var ms = measures();
+  var birth = ms.filter(function (o) { return o.days < 1.5 && o.v.wfa; })[0];
+  ['wfa', 'lfa', 'hc'].forEach(function (k) {
+    var pts = ms.filter(function (o) { return o.z[k] != null; });
+    var last = pts[pts.length - 1];
+    if (!last) return;
+    var lab = zLabel(k, last.z[k]);
+    if (lab.lv !== 'ok') add(lab.lv, IND[k].name + ' ' + vn(last.v[k]) + ' ' + IND[k].unit + ' (' + vnDM(last.d) + ') ' + lab.t, zText(last.z[k]) + ' theo chuẩn WHO. Mang biểu đồ tăng trưởng đến hỏi bác sĩ' + (lab.lv === 'orange' ? ' sớm.' : ' ở lần khám tới.') + ' Nên kiểm tra lại cách đo nếu số đo khác hẳn lần trước.');
+    // tụt hoặc tăng vọt qua 2 đường bách phân vị
+    for (var j = pts.length - 2; j >= 0; j--) {
+      if (last.days - pts[j].days >= 14) {
+        var dz = last.z[k] - pts[j].z[k];
+        if ((k !== 'hc' && dz <= -1.34) || (k === 'hc' && Math.abs(dz) >= 1.34))
+          add(k === 'lfa' ? 'yellow' : 'orange', IND[k].name + ' ' + (dz < 0 ? 'đi xuống' : 'tăng nhanh') + ' so với đường của bé', 'Từ ' + vnDM(pts[j].d) + ' đến ' + vnDM(last.d) + ', ' + IND[k].name.toLowerCase() + ' cắt qua 2 đường bách phân vị chính (z ' + vn(pts[j].z[k], 1) + ' → ' + vn(last.z[k], 1) + '). ' + (k === 'lfa' ? 'Đo chiều dài ở nhà dễ lệch; nên đo lại khi bé nằm thẳng, rồi cho bác sĩ xem biểu đồ.' : 'Nên cho bác sĩ xem biểu đồ.'));
+        break;
+      }
+    }
+  });
+  if (birth) {
+    var bw = birth.v.wfa;
+    ms.filter(function (o) { return o.v.wfa; }).slice(-1).filter(function (o) { return o.days >= 1.5 && o.days <= 21; }).forEach(function (o) {
+      if (o.v.wfa < bw * 0.9) add('orange', 'Sụt ' + Math.round((1 - o.v.wfa / bw) * 100) + '% cân nặng lúc sinh (' + vnDM(o.d) + ')', 'Trẻ sơ sinh sụt quá 10% cân nặng lúc sinh cần được bác sĩ kiểm tra việc bú.');
+    });
+    var after14 = ms.filter(function (o) { return o.v.wfa && o.days >= 14; });
+    var w14 = after14[after14.length - 1];
+    if (w14 && w14.days < 35 && w14.v.wfa < bw) add('yellow', 'Chưa về lại cân nặng lúc sinh', 'Lúc ' + Math.round(w14.days) + ' ngày tuổi bé ' + vn(w14.v.wfa) + ' kg, lúc sinh ' + vn(bw) + ' kg. Phần lớn trẻ về lại cân nặng lúc sinh khi khoảng 10–14 ngày tuổi; nên hỏi bác sĩ.');
+  }
+  var lastW = ms.filter(function (o) { return o.v.wfa; }).pop();
+  if (!birth && ageD < 60) add('blue', 'Chưa có số đo lúc sinh', 'Nhập cân nặng, chiều dài, vòng đầu lúc sinh (xem giấy ra viện) để app so sánh đường tăng trưởng.', '<button class="btn sm" onclick="openForm(\'can\',null,{birth:1})">Nhập số đo lúc sinh</button>');
+  else if (lastW) {
+    var gapD = daysBetween(lastW.d, N), lim = ageD < 183 ? 35 : ageD < 731 ? 75 : 190;
+    if (gapD > lim) add('blue', 'Đã ' + gapD + ' ngày chưa cân bé', 'Lần cân gần nhất ' + vnD(lastW.d) + '. Cân đo đều giúp thấy đường tăng trưởng rõ hơn.');
+  }
+
+  // 6. Lịch khám, tiêm
+  schedule().forEach(function (s) {
+    var m = s.m, tn = dayStart(N);
+    if (m.id === 'm0') {
+      var hb = s.items.filter(function (it) { return it.key === 'm0-f0'; })[0], bcg = s.items.filter(function (it) { return it.key === 'm0-f1'; })[0];
+      var limit = addDays(addMonths(dob(), 1), -1), left = daysBetween(tn, limit);
+      if (!hb.done && !s.visit && ageDay <= 40) add('blue', 'Kiểm tra mũi viêm gan B sơ sinh', 'Xem giấy ra viện hoặc sổ tiêm chủng: đã tiêm thì vào tab Lịch tiêm để đánh dấu.');
+      if (!bcg.done && !s.visit) {
+        if (left >= 0) add(left <= 7 ? 'yellow' : 'blue', 'BCG nên tiêm trước ' + vnD(limit) + ' (còn ' + left + ' ngày)', 'Nếu bé đã tiêm, đánh dấu ở tab Lịch tiêm.');
+        else if (ageDay <= 120) add('yellow', 'Chưa ghi mũi BCG', 'BCG nên tiêm trong tháng đầu. Nếu chưa tiêm, hỏi điểm tiêm lịch tiêm bù; nếu đã tiêm, đánh dấu ở tab Lịch tiêm.');
+      }
+      return;
+    }
+    var left2 = daysBetween(tn, s.due), what = s.vx.length ? 'khám và tiêm mốc ' + m.age : 'khám mốc ' + m.age;
+    if (s.st === 'soon' || (s.st === 'now' && left2 >= 0)) {
+      add('blue', (left2 === 0 ? 'Hôm nay' : 'Còn ' + left2 + ' ngày') + ': ' + what + ' (' + vnD(s.due) + ')', (s.tet ? 'Ngày này trùng ' + s.tet.name + ': hẹn điểm tiêm ngay trước hoặc sau Tết. ' : '') + (s.vx.length ? s.vx.filter(function (x) { return x.kind === 'f'; }).map(function (x) { return x.t; }).join(', ') : s.m.kham.join(', ')) + '.', '<button class="btn sm sec" onclick="go(\'lich\')">Xem lịch</button>');
+    } else if (s.st === 'now' || s.st === 'late') {
+      if (daysBetween(s.due, tn) <= 60) add('yellow', 'Chưa ghi ' + what, 'Đến hạn từ ' + vnD(s.due) + '. Nếu đã đi, đánh dấu ở tab Lịch tiêm; nếu chưa, hẹn lịch tiêm bù với điểm tiêm (tiêm muộn không phải tiêm lại từ đầu).', '<button class="btn sm sec" onclick="go(\'lich\')">Đánh dấu</button>');
+    }
+  });
+
+  // 7. Ngày đặc biệt
+  var b2 = dob(), tn2 = dayStart(N);
+  for (var mo = 1; mo <= 36; mo++) if (daysBetween(addMonths(b2, mo), tn2) === 0) add('green', 'Hôm nay ' + nick() + ' tròn ' + (mo % 12 === 0 ? (mo / 12) + ' tuổi' : mo + ' tháng') + '!', mo === 1 ? 'Mừng đầy tháng (theo dương lịch).' : 'Nhớ cân đo cho bé và ghi vào app.');
+  if (ageDay === 100) add('green', 'Hôm nay ' + nick() + ' tròn 100 ngày!', '');
+
+  dailyAlert(add);
+  var order = { red: 0, orange: 1, yellow: 2, blue: 3, green: 4 };
+  return out.sort(function (a, c) { return order[a.lv] - order[c.lv]; });
+}
+function nick() { return 'bé ' + ((S.settings && S.settings.tenGoi) || ''); }
+function ongoingSleep() {
+  return S.logs.filter(function (x) { return x.type === 'ngu' && !x.d.end && parseT(x.t) <= now(); }).sort(function (a, b) { return a.t < b.t ? 1 : -1; })[0];
+}
+
+// ===================================================== loại ghi
+var TYPE = {
+  bume: { ic: '🤱', name: 'Bú mẹ' }, binh: { ic: '🍼', name: 'Bình sữa' }, ngu: { ic: '😴', name: 'Ngủ' },
+  ta: { ic: '🧷', name: 'Thay tã' }, nhiet: { ic: '🌡️', name: 'Nhiệt độ' }, can: { ic: '⚖️', name: 'Cân đo' },
+  thuoc: { ic: '💊', name: 'Thuốc, vitamin' }, trieuchung: { ic: '⚠️', name: 'Triệu chứng' }, kham: { ic: '🩺', name: 'Đi khám' },
+  ghichu: { ic: '📝', name: 'Ghi chú' }
+};
+// Nút ghi một chạm: lưu ngay theo giờ hiện tại, sửa chi tiết sau nếu cần.
+var QA1 = [['bume', '🤱', 'Bú mẹ'], ['binh', '🍼', 'Bình sữa'], ['uot', '💧', 'Tã ướt'], ['ban', '💩', 'Tã bẩn'], ['ngu', '😴', 'Bé ngủ'], ['nhiet', '🌡️', 'Nhiệt độ']];
+var QA2 = ['can', 'thuoc', 'trieuchung', 'ghichu'];
+function summary(r) {
+  var d = r.d || {};
+  switch (r.type) {
+    case 'bume':
+      var mins = [d.pT ? 'trái ' + d.pT + ' phút' : '', d.pP ? 'phải ' + d.pP + ' phút' : ''].filter(Boolean);
+      if (mins.length) return 'Bú mẹ ' + mins.join(', ');
+      return ('Bú mẹ ' + ({ trai: 'bên trái', phai: 'bên phải', ca2: 'hai bên' }[d.ben] || '')).trim();
+    case 'binh': return 'Bình ' + (d.ml ? d.ml + ' ml ' : '') + (d.loai === 'ct' ? 'sữa công thức' : 'sữa mẹ vắt');
+    case 'ngu':
+      if (!d.end) return 'Bắt đầu ngủ';
+      var a = parseT(r.t), e = parseT(d.end); return 'Ngủ ' + hm(a) + '–' + hm(e) + ' (' + dur((e - a) / 60000) + ')';
+    case 'ta': return { uot: 'Tã ướt', ban: 'Tã bẩn', ca2: 'Tã ướt và bẩn' }[d.loai] + (d.mau ? ', phân ' + (STOOL.filter(function (s) { return s[0] === d.mau; })[0] || ['', ''])[1].toLowerCase() : '');
+    case 'nhiet': return 'Nhiệt độ ' + vn(num(d.c), 1) + '°C' + (d.cho && d.cho !== 'nach' ? ' (' + { tai: 'ở tai', tran: 'ở trán', hm: 'hậu môn' }[d.cho] + ')' : ' (ở nách)');
+    case 'can': return ['Cân đo' + (d.birth ? ' lúc sinh' : '') + ':', d.kg ? vn(num(d.kg)) + ' kg' : '', d.cm ? vn(num(d.cm)) + ' cm' : '', d.vd ? 'vòng đầu ' + vn(num(d.vd)) + ' cm' : ''].filter(Boolean).join(' ').replace(': ', ': ').replace(/ (\d)/g, ' $1');
+    case 'thuoc': return (d.ten || 'Thuốc') + (d.ghi ? ' (' + d.ghi + ')' : '');
+    case 'trieuchung': return [((d.s || []).map(function (id) { var s = SIGNS.filter(function (x) { return x.id === id; })[0]; return s ? s.t : id; })).join('; '), d.ghi].filter(Boolean).join('. ') || 'Triệu chứng';
+    case 'kham': return 'Đi khám' + (d.noi ? ' ở ' + d.noi : '') + (d.ghi ? ': ' + d.ghi : '');
+    case 'ghichu': return d.ghi || '';
+  }
+  return '';
+}
+function lvOf(r) {
+  if (r.type === 'trieuchung') { var lv = 'yellow'; (r.d.s || []).forEach(function (id) { var s = SIGNS.filter(function (x) { return x.id === id; })[0]; if (s && s.lv === 'red') lv = 'red'; else if (s && s.lv === 'orange' && lv !== 'red') lv = 'orange'; }); return lv; }
+  if (r.type === 'nhiet') { var c = num(r.d.c); if (c >= 38 || c < 36.5) return c >= 38 ? 'orange' : 'yellow'; }
+  if (r.type === 'ta' && (r.d.mau === 'bac' || r.d.mau === 'mau')) return 'orange';
+  return '';
+}
+
+// ===================================================== hiển thị
+function render() {
+  if (!S.settings) return;
+  $('#hName').textContent = 'Bé ' + (S.settings.tenGoi || S.settings.hoTen || '');
+  $('#hAge').textContent = ageText().replace(/ \(.*\)/, '');
+  $('#whoNow').textContent = S.who ? 'người ghi: ' + S.who : '';
+  $('#foot').textContent = 'Nhật ký bé · dữ liệu lưu trong Google Sheet của gia đình' + (S.queue.length ? ' · ' + S.queue.length + ' thay đổi đang chờ lưu' : '');
+  renderHome(); if (S.view === 'grow') renderGrow(); if (S.view === 'lich') renderLich(); if (S.view === 'luuy') renderLuuy(); if (S.view === 'log') renderLog();
+}
+function go(v) {
+  S.view = v;
+  $$('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+  $$('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
+  render(); window.scrollTo(0, 0);
+}
+function alertHtml(a) { return '<div class="al ' + a.lv + '"><b>' + esc(a.title) + '</b>' + esc(a.body) + (a.extra ? '<div class="act">' + a.extra + '</div>' : '') + '</div>'; }
+function shortDur(min) { min = Math.max(0, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return h ? h + ' giờ ' + pad(m) : m + ' phút'; }
+function renderHome() {
+  renderFeed(); renderDaily();
+  var al = alerts(), N = now();
+  var urgent = al.filter(function (a) { return a.lv === 'red' || a.lv === 'orange'; }), rest = al.filter(function (a) { return a.lv !== 'red' && a.lv !== 'orange'; });
+  $('#urgent').innerHTML = urgent.map(alertHtml).join('');
+  $('#reminds').innerHTML = rest.map(function (a) { return '<details class="rm ' + a.lv + '"><summary><i></i><span>' + esc(a.title) + '</span></summary><div class="rmb">' + esc(a.body) + (a.extra ? '<div class="act">' + a.extra + '</div>' : '') + '</div></details>'; }).join('');
+  $('#remindCard').style.display = rest.length ? '' : 'none';
+  // Lần cuối: bú, tã, ngủ
+  var sl = ongoingSleep();
+  var past = function (f) { return S.logs.filter(function (x) { return f(x) && parseT(x.t) <= N; })[0]; };
+  var lf = past(function (x) { return x.type === 'bume' || x.type === 'binh'; }), lt = past(function (x) { return x.type === 'ta'; });
+  var lastSleep = past(function (x) { return x.type === 'ngu' && x.d.end; });
+  var ago = function (r) { return shortDur((N - parseT(r.t)) / 60000); };
+  var tile = function (cls, lab, big, sub, extra) { return '<div class="ht ' + cls + '"><span class="hl">' + lab + '</span><b>' + esc(big) + '</b><span class="hs">' + esc(sub) + '</span>' + (extra || '') + '</div>'; };
+  var h = tile('t-bu', 'Bú lần cuối', lf ? ago(lf) : '–', lf ? 'trước · ' + hm(parseT(lf.t)) + (lf.type === 'binh' && lf.d.ml ? ' · ' + lf.d.ml + ' ml' : '') : 'chưa ghi');
+  h += tile('t-ta', 'Thay tã', lt ? ago(lt) : '–', lt ? 'trước · ' + ({ uot: 'ướt', ban: 'bẩn', ca2: 'ướt + bẩn' }[lt.d.loai] || '') : 'chưa ghi');
+  if (sl) h += tile('t-ngu on', 'Đang ngủ', shortDur((N - parseT(sl.t)) / 60000), 'từ ' + hm(parseT(sl.t)), '<button class="wakebtn" onclick="wakeUp(\'' + sl.id + '\')">☀️ Bé dậy</button>');
+  else h += tile('t-ngu', 'Đang thức', lastSleep ? shortDur((N - parseT(lastSleep.d.end)) / 60000) : '–', lastSleep ? 'từ ' + hm(parseT(lastSleep.d.end)) : 'chưa ghi giấc ngủ');
+  $('#hero').innerHTML = h;
+  $('#qa').innerHTML = QA1.map(function (q) { var wake = q[0] === 'ngu' && sl; return '<button data-quick="' + q[0] + '" class="q-' + q[0] + (wake ? ' wake' : '') + '"><i>' + (wake ? '☀️' : q[1]) + '</i><span>' + (wake ? 'Bé dậy' : q[2]) + '</span></button>'; }).join('');
+  $('#qa2').innerHTML = QA2.map(function (k) { return '<button class="chip" data-add="' + k + '">' + TYPE[k].ic + ' ' + TYPE[k].name + '</button>'; }).join('');
+  // thống kê 24 giờ
+  var c24 = new Date(N - 86400000), L = S.logs.filter(function (x) { var d = parseT(x.t); return d >= c24 && d <= N; });
+  var bm = L.filter(function (x) { return x.type === 'bume'; }), bi = L.filter(function (x) { return x.type === 'binh'; });
+  var ml = bi.reduce(function (s2, x) { return s2 + (num(x.d.ml) || 0); }, 0);
+  var ta = L.filter(function (x) { return x.type === 'ta'; });
+  var wet = ta.filter(function (x) { return x.d.loai !== 'ban'; }).length, dirty = ta.filter(function (x) { return x.d.loai !== 'uot'; }).length;
+  var sleepMin = 0;
+  S.logs.filter(function (x) { return x.type === 'ngu'; }).forEach(function (x) {
+    var a = parseT(x.t), e = x.d.end ? parseT(x.d.end) : N;
+    var s0 = Math.max(a, c24), e0 = Math.min(e, N); if (e0 > s0) sleepMin += (e0 - s0) / 60000;
+  });
+  var lastT = past(function (x) { return x.type === 'nhiet'; });
+  var w = measures().filter(function (o) { return o.v.wfa; }).pop();
+  $('#stats').innerHTML = [
+    [bm.length + bi.length, 'cữ bú', bi.length ? 'bình ' + ml + ' ml' : ''],
+    [wet, 'tã ướt', ''], [dirty, 'tã bẩn', ''],
+    [sleepMin ? shortDur(sleepMin) : '–', 'ngủ', ''],
+    [lastT ? vn(num(lastT.d.c), 1) + '°' : '–', 'nhiệt độ', lastT ? hm(parseT(lastT.t)) + ' ' + vnDM(parseT(lastT.t)) : ''],
+    [w ? vn(w.v.wfa) + ' kg' : '–', 'cân nặng', w ? vnDM(w.d) : '']
+  ].map(function (x) { return '<div class="st"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + (x[2] ? '<br><em>' + esc(x[2]) + '</em>' : '') + '</span></div>'; }).join('');
+  $('#todayDate').textContent = vnD(N);
+  var today = fmtD(N);
+  var list = S.logs.filter(function (x) { return x.t.slice(0, 10) === today || (x.type === 'ngu' && x.d.end && x.d.end.slice(0, 10) === today && x.t.slice(0, 10) !== today); });
+  $('#todayList').innerHTML = list.length ? list.map(liHtml).join('') : '<li class="empty">Hôm nay chưa ghi gì. Bấm một nút ở trên để ghi.</li>';
+}
+function liHtml(x) {
+  var d = parseT(x.t), lv = lvOf(x);
+  return '<li onclick="openForm(\'' + x.type + '\',\'' + x.id + '\')"><span class="tm">' + hm(d) + '</span><span class="ic k-' + x.type + '"' + (lv ? ' style="background:var(--' + lv + '2)"' : '') + '>' + TYPE[x.type].ic + '</span><span class="bd">' + esc(summary(x) || x.sum) + '<div class="who">' + esc(x.who || '') + (x.edited ? ' · đã sửa' : '') + (x._pend ? ' <span class="pend">· đang lưu</span>' : '') + '</div></span></li>';
+}
+
+// ---------- tăng trưởng
+function renderGrow() {
+  var msAll = measures();
+  $('#gInd').innerHTML = ['wfa', 'lfa', 'hc'].map(function (k) {
+    var lp = msAll.filter(function (o) { return o.z[k] != null; }).pop(), lab = lp ? zLabel(k, lp.z[k]) : null;
+    return '<button data-ind="' + k + '" class="gc' + (S.gInd === k ? ' on' : '') + '"><span>' + IND[k].name + '</span><b>' + (lp ? vn(lp.v[k]) + ' ' + IND[k].unit : '–') + '</b>' + (lab ? '<em class="pill ' + (lab.lv === 'ok' ? 'ok' : lab.lv) + '">' + (lab.lv === 'ok' ? 'Bình thường' : 'Hỏi bác sĩ') + '</em>' : '<em class="pill">Chưa đo</em>') + '</button>';
+  }).join('');
+  var ageMo = ageDaysAt(now()) / 30.4375;
+  var autoR = ageMo < 4 ? 6 : ageMo < 10 ? 12 : ageMo < 22 ? 24 : 60;
+  var R = S.gRange === 'auto' ? autoR : +S.gRange;
+  $('#gRange').innerHTML = [['auto', 'Tự động'], ['6', '0–6 th'], ['12', '0–12 th'], ['24', '0–2 tuổi'], ['60', '0–5 tuổi']].map(function (o) { return '<button data-rg="' + o[0] + '" class="' + (S.gRange === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('');
+  var ms = measures(), k = S.gInd, pts = ms.filter(function (o) { return o.z[k] != null; });
+  $('#gChart').innerHTML = chartSvg(k, R, pts);
+  var last = pts[pts.length - 1], html = '';
+  if (last) {
+    var lab = zLabel(k, last.z[k]);
+    var pc = pctOf(last.z[k]);
+    html = '<div class="gbig"><b>' + vn(last.v[k]) + ' ' + IND[k].unit + '</b><span>lúc ' + shortAge(last.days) + ' · ' + vnD(last.d) + '</span></div><div class="gkv"><span>BPV <b>' + (pc < 1 ? '&lt;1' : pc > 99 ? '&gt;99' : Math.round(pc)) + '</b></span><span>z <b>' + (last.z[k] >= 0 ? '+' : '') + vn(last.z[k], 2) + '</b></span><span class="pill ' + (lab.lv === 'ok' ? 'ok' : lab.lv) + '">' + lab.t.replace(/ \(.*\)/, '') + '</span></div>';
+    var prev = pts.filter(function (o) { return last.days - o.days >= 5; }).pop();
+    if (prev) {
+      var dd = last.days - prev.days, dv = last.v[k] - prev.v[k];
+      html += '<div class="small" style="margin-top:6px">So với ' + vnD(prev.d) + ': ' + (k === 'wfa' ? (dv >= 0 ? 'tăng ' : 'giảm ') + Math.round(Math.abs(dv) * 1000) + ' g, trung bình ' + Math.round(dv * 1000 / dd) + ' g/ngày' : (dv >= 0 ? 'tăng ' : 'giảm ') + vn(Math.abs(dv), 1) + ' cm trong ' + Math.round(dd) + ' ngày') + '; z ' + vn(prev.z[k], 2) + ' → ' + vn(last.z[k], 2) + '.</div>';
+    }
+  } else html = 'Chưa có số đo ' + IND[k].name.toLowerCase() + '. Bấm "Thêm lần cân đo".';
+  $('#gSum').innerHTML = html;
+  // bảng
+  if (!ms.length) { $('#gTable').innerHTML = '<div class="empty">Chưa có lần cân đo nào.</div>'; return; }
+  function cellZ(o, k2) {
+    if (o.v[k2] == null) return '<td>–</td>';
+    var bad = zLabel(k2, o.z[k2]).lv !== 'ok';
+    return '<td>' + vn(o.v[k2]) + '<span class="z' + (bad ? ' zbad' : '') + '">BPV ' + (function (p) { return p < 1 ? '&lt;1' : p > 99 ? '&gt;99' : Math.round(p); })(pctOf(o.z[k2])) + '</span></td>';
+  }
+  $('#gTable').innerHTML = '<table class="tbl"><tr><th>Ngày</th><th>Tuổi</th><th>Cân (kg)</th><th>Dài (cm)</th><th>Vòng đầu</th></tr>' + ms.slice().reverse().map(function (o) {
+    return '<tr onclick="openForm(\'can\',\'' + o.rec.id + '\')"><td>' + vnDM(o.d) + '<span class="z">' + o.d.getFullYear() + '</span></td><td>' + shortAge(o.days) + '</td>' + cellZ(o, 'wfa') + cellZ(o, 'lfa') + cellZ(o, 'hc') + '</tr>';
+  }).join('') + '</table><p class="small muted">BPV: bách phân vị theo chuẩn WHO. Bấm một dòng để sửa.</p>';
+}
+function chartSvg(k, R, pts) {
+  var W = 360, H = 250, l = 36, r = 10, t = 12, bt = 30, maxD = R * 30.4375;
+  var zs = [-3, -2, 0, 2, 3], step = maxD / 120, lines = {};
+  zs.forEach(function (z) { lines[z] = []; for (var d = 0; d <= maxD + 0.01; d += step) lines[z].push([d, valAt(lmsAt(k, d), z)]); });
+  var ymin = lines[-3][0][1], ymax = lines[3][lines[3].length - 1][1];
+  pts.forEach(function (o) { if (o.days <= maxD) { ymin = Math.min(ymin, o.v[k]); ymax = Math.max(ymax, o.v[k]); } });
+  var span = ymax - ymin; ymin -= span * 0.03; ymax += span * 0.03;
+  var X = function (d) { return l + (d / maxD) * (W - l - r); }, Y = function (v) { return t + (1 - (v - ymin) / (ymax - ymin)) * (H - t - bt); };
+  var p = function (arr) { return arr.map(function (q, i) { return (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1); }).join(''); };
+  var band = p(lines[-2]) + 'L' + lines[2].slice().reverse().map(function (q) { return X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1); }).join('L') + 'Z';
+  var g = '<svg class="ch" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Biểu đồ ' + IND[k].name + '">';
+  // lưới
+  var yStep = span > 40 ? 10 : span > 16 ? 5 : span > 6 ? 2 : span > 3 ? 1 : 0.5;
+  for (var yv = Math.ceil(ymin / yStep) * yStep; yv <= ymax; yv += yStep) g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(yv) + '" y2="' + Y(yv) + '" style="stroke:var(--grid)"/><text x="' + (l - 4) + '" y="' + (Y(yv) + 4) + '" font-size="10" text-anchor="end" style="fill:var(--axis)">' + vn(+yv.toFixed(1)) + '</text>';
+  var xStep = R <= 6 ? 1 : R <= 12 ? 2 : R <= 24 ? 3 : 6;
+  for (var mo = 0; mo <= R; mo += xStep) { var xx = X(mo * 30.4375); g += '<line x1="' + xx + '" x2="' + xx + '" y1="' + t + '" y2="' + (H - bt) + '" style="stroke:var(--grid)"/><text x="' + xx + '" y="' + (H - bt + 13) + '" font-size="10" text-anchor="middle" style="fill:var(--axis)">' + (R === 60 ? (mo % 12 === 0 ? mo / 12 + 't' : mo) : mo) + '</text>'; }
+  g += '<text x="' + (W - r) + '" y="' + (H - 3) + '" font-size="10" text-anchor="end" style="fill:var(--axis)">' + (R === 60 ? 'tháng (t = tuổi)' : 'tháng tuổi') + '</text><text x="4" y="10" font-size="10" style="fill:var(--axis)">' + IND[k].unit + '</text>';
+  g += '<path d="' + band + '" style="fill:var(--band)"/>';
+  g += '<path d="' + p(lines[0]) + '" fill="none" stroke="#5fae84" stroke-width="1.6"/>';
+  [-2, 2].forEach(function (z) { g += '<path d="' + p(lines[z]) + '" fill="none" stroke="#e1a43a" stroke-width="1.1"/>'; });
+  [-3, 3].forEach(function (z) { g += '<path d="' + p(lines[z]) + '" fill="none" stroke="#d26060" stroke-width="1" stroke-dasharray="4 3"/>'; });
+  var lab = function (z, txt, col) { var last = lines[z][lines[z].length - 1]; return '<text x="' + (X(last[0]) - 2) + '" y="' + (Y(last[1]) - 3) + '" font-size="9.5" text-anchor="end" fill="' + col + '">' + txt + '</text>'; };
+  g += lab(3, '+3', '#d26060') + lab(2, '+2', '#c48a20') + lab(0, 'trung vị', '#3d8f63') + lab(-2, '−2', '#c48a20') + lab(-3, '−3', '#d26060');
+  // ngày hôm nay
+  var nd = ageDaysAt(now()); if (nd <= maxD) g += '<line x1="' + X(nd) + '" x2="' + X(nd) + '" y1="' + t + '" y2="' + (H - bt) + '" stroke="#e0788a" stroke-dasharray="2 3"/>';
+  var vis = pts.filter(function (o) { return o.days <= maxD; });
+  if (vis.length > 1) g += '<path d="' + p(vis.map(function (o) { return [Math.max(o.days, 0), o.v[k]]; })) + '" fill="none" stroke="#c2456a" stroke-width="2"/>';
+  vis.forEach(function (o) { g += '<circle cx="' + X(Math.max(o.days, 0)) + '" cy="' + Y(o.v[k]) + '" r="4" style="fill:var(--card)" stroke="#c2456a" stroke-width="2"/>'; });
+  return g + '</svg>';
+}
+
+// ---------- lịch
+function renderLich() {
+  var sch = schedule(), nx = sch.filter(function (s) { return s.st !== 'done' && s.st !== 'future' && s.m.id !== 'm0'; })[0] || sch.filter(function (s) { return s.st === 'future'; })[0];
+  $('#lichNext').innerHTML = nx ? '<div class="al blue"><b>Mốc tới: ' + esc(nx.m.age) + ' · ' + vnD(nx.due) + '</b>' + (function () { var dl = daysBetween(dayStart(now()), nx.due); return dl > 0 ? 'Còn ' + dl + ' ngày. ' : dl === 0 ? 'Hôm nay. ' : 'Đã đến hạn từ ' + (-dl) + ' ngày trước. '; })() + (nx.tet ? 'Trùng ' + nx.tet.name + ': hẹn ngay trước hoặc sau Tết.' : '') + '</div>' : '';
+  $('#lichList').innerHTML = sch.map(function (s) {
+    var m = s.m, tg = ST_TAG[s.st];
+    var range = m.id === 'm0' ? vnD(dob()) + ' – ' + vnD(addDays(addMonths(dob(), 1), -1)) : vnD(s.due);
+    var open = s.st === 'now' || s.st === 'soon' || s.st === 'late' || s === nx;
+    var nf = s.items.filter(function (it) { return it.kind === 'f'; }).length;
+    var h = '<details class="mil ' + (open ? 'cur' : s.st === 'done' ? 'past' : '') + '" id="mil-' + m.id + '"' + (open ? ' open' : '') + '><summary><h4>' + esc(m.age) + ' <span class="dt">' + range + '</span>' + (tg[1] ? '<span class="tag ' + tg[0] + '">' + tg[1] + '</span>' : '') + '</h4><div class="small muted">' + esc(m.sub) + (nf ? ' · ' + nf + ' mũi miễn phí' : '') + '</div></summary>';
+    if (s.tet) h += '<div class="al yellow" style="margin-top:6px">Ngày này trùng ' + s.tet.name + ' (' + vnD(parseT(s.tet.d)) + '): hẹn điểm tiêm ngay trước hoặc sau Tết.</div>';
+    h += '<div class="it"><span class="ck' + (s.visit ? ' on' : '') + '" onclick="openMark(\'' + m.id + '-visit\',\'Đã đi khám, tiêm mốc ' + esc(m.age) + '\')">' + (s.visit ? '✓' : '') + '</span><span class="lb"><b>Đã đi khám, tiêm mốc này</b>' + (s.visit ? '<small>' + vnD(parseT(s.visit.date)) + (s.visit.note ? ' · ' + esc(s.visit.note) : '') + (s.visit.who ? ' · ' + esc(s.visit.who) : '') + '</small>' : '<small>Ghi ngày đi thực tế, nơi khám, lời dặn</small>') + '</span></div>';
+    [['k', 'Khám, sàng lọc'], ['f', 'Tiêm miễn phí'], ['s', 'Tiêm dịch vụ (tùy chọn)']].forEach(function (g) {
+      var its = s.items.filter(function (it) { return it.kind === g[0]; });
+      if (!its.length) return;
+      h += '<div class="sec">' + g[1] + '</div>' + its.map(function (it) {
+        return '<div class="it"><span class="ck' + (it.done ? ' on' : '') + '" onclick="openMark(\'' + it.key + '\',' + esc(JSON.stringify(it.t)) + ')">' + (it.done ? '✓' : '') + '</span><span class="lb">' + esc(it.t) + (it.done ? '<small>' + vnD(parseT(it.done.date)) + (it.done.note ? ' · ' + esc(it.done.note) : '') + (it.done.who ? ' · ' + esc(it.done.who) : '') + '</small>' : '') + '</span></div>';
+      }).join('');
+    });
+    if (m.ask.length) h += '<div class="sec">Hỏi bác sĩ</div><ul class="dots small">' + m.ask.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
+    if (m.notes.length) h += '<div class="sec">Lưu ý</div><ul class="dots small">' + m.notes.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
+    return h + '</details>';
+  }).join('');
+}
+
+// ---------- lưu ý
+function ageNotes() {
+  var d = ageDaysAt(now()), b = dob(), out = [];
+  var d3 = addMonths(b, 3);
+  if (d < 91) out.push(['warn', 'Bé dưới 3 tháng (đến ' + vnD(addDays(d3, -1)) + '): sốt từ 38°C là đưa bé đi khám ngay.']);
+  if (d < 31) out.push(['tip', 'Theo dõi bú, tã ướt, vàng da và rốn mỗi ngày. Vàng da lan xuống bụng, chân hoặc còn vàng sau 2 tuần tuổi thì đi khám.']);
+  if (d < 183) out.push(['tip', 'WHO khuyên bú mẹ hoàn toàn trong 6 tháng đầu, không cần cho uống nước.']);
+  if (d >= 150 && d < 213) out.push(['tip', 'Từ tròn 6 tháng (' + vnD(addMonths(b, 6)) + ') bắt đầu ăn dặm, vẫn tiếp tục bú mẹ (WHO khuyên đến 2 tuổi hoặc lâu hơn).']);
+  if (d < 366) out.push(['tip', 'Ngủ an toàn: đặt bé nằm ngửa trên đệm phẳng, chắc; không gối, chăn dày, thú bông trong chỗ ngủ; không hút thuốc trong nhà.']);
+  if (d < 120) out.push(['tip', 'Hỏi bác sĩ về bổ sung vitamin D cho trẻ bú mẹ.']);
+  if (d >= 120 && d < 366) out.push(['tip', 'Bé bắt đầu lật, với đồ: không để bé một mình trên giường, sofa; cất đồ nhỏ có thể nuốt.']);
+  if (d >= 270 && d < 1100) out.push(['tip', 'Bé bò, đi: chặn cầu thang, che ổ điện, cất thuốc và hóa chất lên cao.']);
+  // lưu ý của mốc hiện tại và mốc tới
+  var sch = schedule(), cur = null, nxt = null;
+  sch.forEach(function (s) { if (s.due <= dayStart(now())) cur = s; else if (!nxt) nxt = s; });
+  return { list: out, cur: cur, nxt: nxt };
+}
+function renderLuuy() {
+  var a = ageNotes();
+  var h = '<div class="card"><h2>Lưu ý theo tuổi của bé</h2><ul class="dots">' + a.list.map(function (x) { return '<li' + (x[0] === 'warn' ? ' style="color:var(--red);font-weight:600"' : '') + '>' + esc(x[1]) + '</li>'; }).join('') + '</ul>';
+  if (a.cur && a.cur.m.notes.length) h += '<div class="sec">Mốc ' + esc(a.cur.m.age) + '</div><ul class="dots small">' + a.cur.m.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  if (a.nxt) h += '<div class="sec">Chuẩn bị cho mốc ' + esc(a.nxt.m.age) + ' (' + vnD(a.nxt.due) + ')</div><ul class="dots small">' + a.nxt.m.ask.map(function (x) { return '<li>Hỏi bác sĩ: ' + esc(x) + '</li>'; }).concat(a.nxt.m.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; })).join('') + '</ul>';
+  h += '</div><div class="card"><h2>Theo dõi mỗi ngày</h2><table class="tbl"><tr><th></th><th>Bình thường</th><th>Báo bố mẹ khi</th></tr>' + DAILY.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</table></div>';
+  $('#luuyAge').innerHTML = h;
+  // mốc phát triển
+  var d = ageDaysAt(now()), b = dob();
+  var ms = [];
+  MILES.forEach(function (m) { m.ms.forEach(function (t, i) { ms.push({ key: m.id + '-ms' + i, t: t, mo: m.mo, age: m.age }); }); });
+  var shown = ms.filter(function (x) { return x.mo * 30.4 <= d + 75; });
+  $('#msList').innerHTML = (shown.length ? shown.map(function (x) {
+    var dn = S.marks[x.key], late = !dn && d > (x.mo + 2) * 30.4;
+    return '<div class="it"><span class="ck' + (dn ? ' on' : '') + '" onclick="openMark(\'' + x.key + '\',' + esc(JSON.stringify(x.t)) + ')">' + (dn ? '✓' : '') + '</span><span class="lb">' + esc(x.t) + '<small>Thường vào khoảng ' + esc(x.age) + ' (' + vnD(addMonths(b, x.mo)) + ')' + (dn ? ' · bé làm được ngày ' + vnD(parseT(dn.date)) : '') + (late ? ' · chưa ghi: hỏi bác sĩ ở lần khám tới' : '') + '</small></span></div>';
+  }).join('') : '<div class="empty">Mốc đầu tiên vào khoảng 1 tháng tuổi.</div>') + '<p class="small muted">Mỗi bé phát triển một nhịp; chậm vài tuần là thường gặp. Mất kỹ năng đã có thì đi khám sớm.</p>';
+  $('#signsRef').innerHTML = ['red', 'orange', 'yellow'].map(function (lv) {
+    return '<div class="lv ' + lv + '"><b>' + LV[lv].name + ' · ' + esc(LV[lv].act) + '</b><ul class="dots small">' + SIGNS.filter(function (s) { return s.lv === lv; }).map(function (s) { return '<li>' + esc(s.t) + '</li>'; }).join('') + (lv === 'red' ? '<li>Sốt từ 38°C khi bé dưới 3 tháng</li>' : lv === 'orange' ? '<li>Phân bạc màu hoặc có máu</li>' : '') + '</ul></div>';
+  }).join('') + '<p class="small muted">Không tự cho bé uống thuốc khi bố mẹ hoặc bác sĩ chưa dặn. Cấp cứu: 115.</p>';
+}
+
+// ---------- nhật ký
+function renderLog() {
+  $('#rhythm').innerHTML = rhythmHtml(7);
+  var F = [['all', 'Tất cả'], ['an', 'Bú'], ['ngu', 'Ngủ'], ['ta', 'Tã'], ['nhiet', 'Nhiệt độ'], ['can', 'Cân đo'], ['thuoc', 'Thuốc'], ['trieuchung', 'Triệu chứng'], ['khac', 'Khám, ghi chú']];
+  $('#logFilter').innerHTML = F.map(function (f) { return '<button class="chip' + (S.logFilter === f[0] ? ' on' : '') + '" data-lf="' + f[0] + '">' + f[1] + '</button>'; }).join('');
+  var fl = S.logFilter;
+  var L = S.logs.filter(function (x) {
+    if (fl === 'all') return true; if (fl === 'an') return x.type === 'bume' || x.type === 'binh';
+    if (fl === 'khac') return x.type === 'kham' || x.type === 'ghichu'; return x.type === fl;
+  });
+  var html = '', cur = '';
+  L.forEach(function (x) {
+    var day = x.t.slice(0, 10);
+    if (day !== cur) {
+      if (cur) html += '</ul></div>';
+      cur = day; var dd = parseT(day);
+      var dayLogs = S.logs.filter(function (y) { return y.t.slice(0, 10) === day; });
+      var nF = dayLogs.filter(function (y) { return y.type === 'bume' || y.type === 'binh'; }).length, nW = dayLogs.filter(function (y) { return y.type === 'ta' && y.d.loai !== 'ban'; }).length;
+      html += '<div class="day">' + ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dd.getDay()] + ' ' + vnD(dd) + ' · ' + ageText(dd) + (fl === 'all' ? ' · ' + nF + ' cữ bú, ' + nW + ' tã ướt' : '') + '</div><div class="card" style="padding:4px 12px"><ul class="tl">';
+    }
+    html += liHtml(x);
+  });
+  if (cur) html += '</ul></div>';
+  $('#logList').innerHTML = html || '<div class="empty card">Chưa có ghi chép.</div>';
+  $('#bOlder').style.display = S.noMore ? 'none' : '';
+}
+function loadOlder() {
+  if (!S.oldest) return;
+  var before = S.oldest, after = fmtD(addDays(parseT(before), -30));
+  $('#bOlder').disabled = true;
+  call('older', { before: before, after: after }).then(function (r) {
+    S.logs = mergeLogs(S.logs.concat(r.logs)); S.oldest = after;
+    if (parseT(after) < addDays(dob(), -1)) S.noMore = true;
+    $('#bOlder').disabled = false; render(); toast('Đã tải thêm đến ' + vnD(parseT(after)));
+  }).catch(function (e) { $('#bOlder').disabled = false; toast('Chưa tải được: ' + e.message); });
+}
+
+// ===================================================== biểu mẫu
+function openSheet(html) { $('#sheet').innerHTML = html; $('#sheet').classList.add('on'); $('#mask').classList.add('on'); $('#sheet').scrollTop = 0; }
+function closeSheet() { $('#sheet').classList.remove('on'); $('#mask').classList.remove('on'); }
+function chips(name, opts, val, cls) { return '<div class="chips" data-name="' + name + '">' + opts.map(function (o) { return '<button type="button" class="chip ' + (cls ? cls(o) : '') + (String(val) === String(o[0]) ? ' on' : '') + '" data-v="' + esc(o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
+function chipVal(name) { var c = $('#sheet [data-name="' + name + '"] .chip.on'); return c ? c.dataset.v : ''; }
+function multiVal(name) { return $$('#sheet [data-name="' + name + '"] .chip.on').map(function (c) { return c.dataset.v; }); }
+function dtLocal(t) { return t ? t.replace(' ', 'T') : ''; }
+function fromLocal(v) { return v ? v.replace('T', ' ').slice(0, 16) : ''; }
+function val(id) { var e = $('#f-' + id); return e ? e.value.trim() : ''; }
+
+function openForm(type, id, opt) {
+  opt = opt || {};
+  if (!S.who) { askWho(function () { openForm(type, id, opt); }); return; }
+  if (type === 'ngu' && !id) { var sl = ongoingSleep(); if (sl) { wakeUp(sl.id); return; } }
+  var rec = id ? S.logs.filter(function (x) { return x.id === id; })[0] : null;
+  if (id && !rec) { toast('Không tìm thấy lần ghi này'); return; }
+  var d = rec ? rec.d : {}, t = rec ? rec.t : fmtT(opt.birth ? dob() : now());
+  var h = '<h3>' + TYPE[type].ic + ' ' + TYPE[type].name + (rec ? ' · sửa' : '') + '</h3>';
+  if (rec) h += '<div class="small muted">Ghi bởi ' + esc(rec.who) + ' lúc ' + esc(rec.at) + (rec.edited ? ' · sửa bởi ' + esc(rec.editedBy) + ' lúc ' + esc(rec.edited) : '') + '</div>';
+  h += '<label class="fl">' + (type === 'ngu' ? 'Bắt đầu ngủ' : 'Lúc') + '</label><input class="in" type="datetime-local" id="f-t" value="' + dtLocal(t) + '">';
+  if (!rec && !opt.birth) h += '<div class="chips" style="margin-top:6px">' + [[0, 'Bây giờ'], [15, '15 phút trước'], [30, '30 phút trước'], [60, '1 giờ trước']].map(function (o) { return '<button type="button" class="chip" onclick="$(\'#f-t\').value=\'' + dtLocal(fmtT(new Date(now() - o[0] * 60000))) + '\';$(\'#f-t\').dispatchEvent(new Event(\'change\'))">' + o[1] + '</button>'; }).join('') + '</div>';
+  switch (type) {
+    case 'bume':
+      h += '<label class="fl">Bên (không bắt buộc)</label>' + chips('ben', [['trai', 'Trái'], ['phai', 'Phải'], ['ca2', 'Cả hai']], d.ben || '');
+      h += '<details' + (d.pT || d.pP ? ' open' : '') + '><summary class="more">Thêm số phút</summary><div class="row2"><div><label class="fl">Bên trái (phút)</label><input class="in" id="f-pT" inputmode="numeric" value="' + esc(d.pT || '') + '"></div><div><label class="fl">Bên phải (phút)</label><input class="in" id="f-pP" inputmode="numeric" value="' + esc(d.pP || '') + '"></div></div></details>';
+      break;
+    case 'binh':
+      h += '<label class="fl">Loại sữa</label>' + chips('loai', [['me', 'Sữa mẹ vắt'], ['ct', 'Sữa công thức']], d.loai || 'me');
+      h += '<label class="fl">Số ml</label><input class="in" id="f-ml" inputmode="numeric" value="' + esc(d.ml || '') + '">' + '<div class="chips" style="margin-top:6px">' + [30, 45, 60, 90, 120].map(function (v) { return '<button type="button" class="chip" onclick="$(\'#f-ml\').value=' + v + '">' + v + '</button>'; }).join('') + '</div>';
+      break;
+    case 'ngu':
+      h += '<label class="fl">Bé dậy lúc (để trống nếu bé đang ngủ)</label><input class="in" type="datetime-local" id="f-end" value="' + dtLocal(d.end || '') + '">';
+      if (!rec) h += '<div class="small muted" style="margin-top:6px">Mẹo: bấm Lưu khi bé vừa ngủ, lúc bé dậy bấm nút "Bé dậy" ở trang Hôm nay.</div>';
+      break;
+    case 'ta':
+      h += '<label class="fl">Loại tã</label>' + chips('loai', [['uot', 'Ướt'], ['ban', 'Bẩn'], ['ca2', 'Cả hai']], d.loai || 'uot');
+      h += '<label class="fl">Màu phân (nếu bẩn)</label>' + chips('mau', STOOL, d.mau || '', function (o) { return o[0] === 'bac' || o[0] === 'mau' ? 'o' : ''; });
+      break;
+    case 'nhiet':
+      h += '<label class="fl">Nhiệt độ (°C)</label><input class="in" id="f-c" inputmode="decimal" placeholder="ví dụ 37,2" value="' + esc(d.c ? vn(num(d.c)) : '') + '">';
+      h += '<label class="fl">Đo ở</label>' + chips('cho', [['nach', 'Nách'], ['tai', 'Tai'], ['tran', 'Trán'], ['hm', 'Hậu môn']], d.cho || 'nach');
+      h += '<div class="small muted" style="margin-top:6px">Ngưỡng trong app tính theo nhiệt độ đo ở nách. Nhiệt độ cao hoặc thấp thì đo lại sau 15 phút.</div>';
+      break;
+    case 'can':
+      if (opt.birth || d.birth) h += '<div class="al blue" style="margin-top:8px">Số đo lúc sinh: xem giấy ra viện hoặc giấy chứng sinh.</div>';
+      h += '<div class="row3"><div><label class="fl">Cân nặng (kg)</label><input class="in" id="f-kg" inputmode="decimal" placeholder="3,25" value="' + esc(d.kg ? vn(num(d.kg)) : '') + '"></div><div><label class="fl">Chiều dài (cm)</label><input class="in" id="f-cm" inputmode="decimal" value="' + esc(d.cm ? vn(num(d.cm)) : '') + '"></div><div><label class="fl">Vòng đầu (cm)</label><input class="in" id="f-vd" inputmode="decimal" value="' + esc(d.vd ? vn(num(d.vd)) : '') + '"></div></div>';
+      h += '<div class="prev" id="canPrev">Nhập số để xem so với chuẩn WHO.</div>';
+      h += '<div class="small muted" style="margin-top:6px">Có thể nhập cân bằng gam (ví dụ 3250), app tự đổi sang kg. Dưới 2 tuổi đo chiều dài khi bé nằm.</div>';
+      break;
+    case 'thuoc':
+      h += '<label class="fl">Tên thuốc, vitamin</label><input class="in" id="f-ten" value="' + esc(d.ten || '') + '">';
+      h += '<label class="fl">Lượng đã cho, ai kê đơn</label><input class="in" id="f-ghi" placeholder="ghi đúng theo đơn hoặc lời dặn của bác sĩ" value="' + esc(d.ghi || '') + '">';
+      h += '<div class="small muted" style="margin-top:6px">App chỉ để ghi lại, không gợi ý thuốc hay liều. Liều dùng theo đơn và lời dặn của bác sĩ.</div>';
+      break;
+    case 'trieuchung':
+      h += '<label class="fl">Chọn dấu hiệu</label>';
+      ['red', 'orange', 'yellow'].forEach(function (lv) {
+        h += '<div class="small" style="margin:8px 0 4px;font-weight:700;color:var(--' + (lv === 'yellow' ? 'amber' : lv) + ')">' + LV[lv].name + ' · ' + LV[lv].act + '</div>' + chips('s_' + lv, SIGNS.filter(function (s) { return s.lv === lv; }).map(function (s) { return [s.id, s.t]; }), '', function () { return lv[0]; });
+      });
+      h += '<label class="fl">Mô tả thêm</label><textarea class="in" id="f-ghi">' + esc(d.ghi || '') + '</textarea>';
+      break;
+    case 'kham':
+      h += '<label class="fl">Nơi khám, bác sĩ</label><input class="in" id="f-noi" value="' + esc(d.noi || '') + '"><label class="fl">Kết quả, lời dặn, hẹn tái khám</label><textarea class="in" id="f-ghi">' + esc(d.ghi || '') + '</textarea>';
+      break;
+    case 'ghichu':
+      h += '<label class="fl">Ghi chú</label><textarea class="in" id="f-ghi">' + esc(d.ghi || '') + '</textarea>';
+      h += '<div class="chips" style="margin-top:8px"><button type="button" class="chip" onclick="openForm(\'kham\')">🩺 Ghi lần đi khám</button></div>';
+      break;
+  }
+  h += '<div class="sbar">' + (rec ? '<button class="btn sec" onclick="delRec(\'' + rec.id + '\')">Xóa</button>' : '<button class="btn sec" onclick="closeSheet()">Hủy</button>') + '<button class="btn" id="fSave">Lưu</button></div>';
+  openSheet(h);
+  if (type === 'trieuchung') { // chọn nhiều
+    (d.s || []).forEach(function (sid) { var c = $('#sheet .chip[data-v="' + sid + '"]'); if (c) c.classList.add('on'); });
+    $$('#sheet [data-name^="s_"]').forEach(function (g) { g.dataset.multi = '1'; });
+  }
+  if (type === 'ta') $('#sheet [data-name="mau"]').dataset.toggle = '1';
+  if (type === 'can') { ['kg', 'cm', 'vd'].forEach(function (k) { $('#f-' + k).addEventListener('input', canPreview); }); $('#f-t').addEventListener('change', canPreview); canPreview(); }
+  $('#fSave').onclick = function () { saveForm(type, rec, opt); };
+}
+function readKg() { var v = num(val('kg')); if (v != null && v > 100) v = v / 1000; return v; }
+function canPreview() {
+  var t = parseT(fromLocal(val('t'))); if (!t) return;
+  var days = Math.max(ageDaysAt(t), 0), parts = [];
+  [['wfa', readKg()], ['lfa', num(val('cm'))], ['hc', num(val('vd'))]].forEach(function (p) {
+    if (p[1] == null || p[1] <= 0) return;
+    var z = zOf(p[0], days, p[1]), lab = zLabel(p[0], z);
+    parts.push('<b>' + IND[p[0]].name + ' ' + vn(p[1]) + ' ' + IND[p[0]].unit + '</b>: ' + zText(z) + ', <span' + (lab.lv !== 'ok' ? ' class="zbad"' : '') + '>' + lab.t + '</span>');
+  });
+  $('#canPrev').innerHTML = parts.length ? 'Lúc ' + shortAge(days) + ':<br>' + parts.join('<br>') : 'Nhập số để xem so với chuẩn WHO.';
+}
+function saveForm(type, rec, opt) {
+  var t = fromLocal(val('t'));
+  if (!parseT(t)) { toast('Chọn thời gian'); return; }
+  if (parseT(t) > new Date(now().getTime() + 10 * 60000)) { toast('Thời gian đang ở tương lai'); return; }
+  var d = {};
+  switch (type) {
+    case 'bume': d.ben = chipVal('ben'); if (num(val('pT'))) d.pT = Math.round(num(val('pT'))); if (num(val('pP'))) d.pP = Math.round(num(val('pP'))); break;
+    case 'binh': d.loai = chipVal('loai'); d.ml = num(val('ml')) ? Math.round(num(val('ml'))) : ''; if (d.ml && d.ml > 400) { toast('Số ml có vẻ quá lớn'); return; } break;
+    case 'ngu': var e = fromLocal(val('end')); if (e) { if (!parseT(e) || e <= t) { toast('Giờ dậy phải sau giờ ngủ'); return; } d.end = e; } else d.end = ''; break;
+    case 'ta': d.loai = chipVal('loai') || 'uot'; d.mau = d.loai === 'uot' ? '' : chipVal('mau'); break;
+    case 'nhiet': d.c = num(val('c')); if (d.c == null || d.c < 32 || d.c > 43) { toast('Nhiệt độ cần trong khoảng 32–43°C'); return; } d.cho = chipVal('cho') || 'nach'; break;
+    case 'can':
+      var kg = readKg(), cm = num(val('cm')), vd = num(val('vd'));
+      if (kg == null && cm == null && vd == null) { toast('Nhập ít nhất một số đo'); return; }
+      if (kg != null && (kg < 0.5 || kg > 40)) { toast('Cân nặng không hợp lý'); return; }
+      if (cm != null && (cm < 30 || cm > 130)) { toast('Chiều dài không hợp lý'); return; }
+      if (vd != null && (vd < 20 || vd > 60)) { toast('Vòng đầu không hợp lý'); return; }
+      if (kg != null) d.kg = Math.round(kg * 1000) / 1000; if (cm != null) d.cm = cm; if (vd != null) d.vd = vd;
+      if (opt.birth || (rec && rec.d.birth) || ageDaysAt(parseT(t)) < 1) d.birth = 1;
+      break;
+    case 'thuoc': d.ten = val('ten'); d.ghi = val('ghi'); if (!d.ten) { toast('Nhập tên thuốc'); return; } break;
+    case 'trieuchung': d.s = $$('#sheet [data-name^="s_"] .chip.on').map(function (c) { return c.dataset.v; }); d.ghi = val('ghi'); if (!d.s.length && !d.ghi) { toast('Chọn dấu hiệu hoặc mô tả'); return; } break;
+    case 'kham': d.noi = val('noi'); d.ghi = val('ghi'); break;
+    case 'ghichu': d.ghi = val('ghi'); if (!d.ghi) { toast('Nhập ghi chú'); return; } break;
+  }
+  var r = { id: rec ? rec.id : uid(), t: t, type: type, d: d, who: S.who, at: rec ? rec.at : fmtT(now()) };
+  r.sum = summary(r);
+  enqueue({ op: rec ? 'update' : 'add', rec: r });
+  closeSheet();
+  var lv = lvOf(r);
+  if (type === 'trieuchung' && lv === 'red') toast('Dấu hiệu nguy hiểm: gọi 115 hoặc đưa bé đi cấp cứu ngay', 6000);
+  else toast('Đã ghi: ' + r.sum);
+}
+function delRec(id) {
+  var rec = S.logs.filter(function (x) { return x.id === id; })[0];
+  openSheet('<h3>Xóa lần ghi này?</h3><p>' + esc(rec ? summary(rec) : '') + '</p><p class="small muted">Xóa rồi thì cả nhà đều không thấy nữa.</p><div class="sbar"><button class="btn sec" onclick="closeSheet()">Không xóa</button><button class="btn red" id="cDel">Xóa</button></div>');
+  $('#cDel').onclick = function () { enqueue({ op: 'del', id: id }); closeSheet(); toast('Đã xóa'); };
+}
+function saveQuick(type, d, msg) {
+  var r = { id: uid(), t: fmtT(now()), type: type, d: d, who: S.who, at: fmtT(now()) };
+  r.sum = summary(r);
+  enqueue({ op: 'add', rec: r });
+  toast((msg || r.sum) + ' lúc ' + r.t.slice(11), 6000, [['Sửa', function () { openForm(type, r.id); }], ['Hủy', function () { enqueue({ op: 'del', id: r.id }); toast('Đã bỏ lần ghi này'); }]]);
+}
+function quick(k) {
+  if (!S.who) { askWho(function () { quick(k); }); return; }
+  if (k === 'bume') return feedStart();
+  if (k === 'uot') return saveQuick('ta', { loai: 'uot', mau: '' });
+  if (k === 'ban') return saveQuick('ta', { loai: 'ban', mau: '' });
+  if (k === 'ngu') { var sl = ongoingSleep(); if (sl) return wakeUp(sl.id); return saveQuick('ngu', { end: '' }, 'Bé bắt đầu ngủ'); }
+  if (k === 'binh') {
+    var last = S.logs.filter(function (x) { return x.type === 'binh'; })[0], lt = last ? last.d.loai : 'me', lm = last ? num(last.d.ml) : null;
+    var opts = [30, 45, 60, 90, 120, 150]; if (lm && opts.indexOf(lm) < 0) opts.push(lm);
+    openSheet('<h3>🍼 Bé uống bao nhiêu ml?</h3><p class="small muted">Bấm một số là lưu luôn.</p>' + chips('loai', [['me', 'Sữa mẹ vắt'], ['ct', 'Sữa công thức']], lt || 'me') + '<div class="mlg">' + opts.sort(function (a, b) { return a - b; }).map(function (v) { return '<button class="btn' + (v === lm ? '' : ' sec') + '" data-ml="' + v + '">' + v + '</button>'; }).join('') + '</div><button class="btn sec" style="width:100%;margin-top:10px" onclick="closeSheet();openForm(\'binh\')">Số khác</button>');
+    $$('#sheet [data-ml]').forEach(function (b) { b.onclick = function () { var lo = chipVal('loai') || 'me'; closeSheet(); saveQuick('binh', { loai: lo, ml: +b.dataset.ml }); }; });
+    return;
+  }
+  if (k === 'nhiet') {
+    var lastT = S.logs.filter(function (x) { return x.type === 'nhiet'; })[0], v0 = lastT && num(lastT.d.c) && Math.abs(num(lastT.d.c) - 37) < 2 ? num(lastT.d.c) : 37;
+    openSheet('<h3>🌡️ Nhiệt độ ở nách</h3><div class="tpick"><button class="btn sec" id="tm">−</button><input class="in tbig" id="tv" inputmode="decimal" value="' + vn(v0, 1) + '"><button class="btn sec" id="tp">+</button></div><p class="small muted" style="text-align:center">Bấm − + để chỉnh 0,1 độ, hoặc gõ số.</p><div class="sbar"><button class="btn sec" onclick="closeSheet()">Hủy</button><button class="btn" id="tOk">Lưu</button></div>');
+    var st = function (dv) { var x = num($('#tv').value) || 37; $('#tv').value = vn(Math.round((x + dv) * 10) / 10, 1); };
+    $('#tm').onclick = function () { st(-0.1); }; $('#tp').onclick = function () { st(0.1); };
+    $('#tOk').onclick = function () { var c = num($('#tv').value); if (c == null || c < 32 || c > 43) { toast('Nhiệt độ cần trong khoảng 32–43°C'); return; } closeSheet(); saveQuick('nhiet', { c: c, cho: 'nach' }); };
+    return;
+  }
+}
+function wakeUp(id) {
+  if (!S.who) { askWho(function () { wakeUp(id); }); return; }
+  var rec = S.logs.filter(function (x) { return x.id === id; })[0]; if (!rec) return;
+  var r = JSON.parse(JSON.stringify(rec)); delete r._pend; r.d.end = fmtT(now()); r.who = S.who; r.sum = summary(r);
+  enqueue({ op: 'update', rec: r }); toast(r.sum, 6000, [['Sửa', function () { openForm('ngu', id); }]]);
+}
+function openMark(key, label) {
+  if (!S.who) { askWho(function () { openMark(key, label); }); return; }
+  var m = S.marks[key];
+  var h = '<h3>' + esc(label) + '</h3><label class="fl">Ngày làm</label><input class="in" type="date" id="f-md" value="' + (m ? m.date : fmtD(now())) + '">';
+  h += '<label class="fl">Ghi chú (vắc xin, số lô, nơi tiêm, phản ứng…)</label><input class="in" id="f-mn" value="' + esc(m ? m.note : '') + '">';
+  h += '<div class="sbar">' + (m ? '<button class="btn sec" id="mUn">Bỏ đánh dấu</button>' : '<button class="btn sec" onclick="closeSheet()">Hủy</button>') + '<button class="btn" id="mOk">Lưu</button></div>';
+  openSheet(h);
+  $('#mOk').onclick = function () { var dt = $('#f-md').value; if (!dt) { toast('Chọn ngày'); return; } enqueue({ op: 'mark', p: { key: key, date: dt, note: $('#f-mn').value.trim(), who: S.who } }); closeSheet(); };
+  if (m) $('#mUn').onclick = function () { enqueue({ op: 'mark', p: { key: key, date: '' } }); closeSheet(); };
+}
+
+// ===================================================== người ghi, PIN, cài đặt
+function askWho(cb) {
+  openSheet('<h3>Bạn là ai trong nhà?</h3><p class="small muted">Tên này hiện cạnh mỗi lần ghi để cả nhà biết ai đã ghi. Chỉ lưu trên điện thoại này.</p>' + chips('who', WHO_LIST.map(function (w) { return [w, w]; }), S.who) + '<label class="fl">Hoặc gõ tên khác</label><input class="in" id="f-who" value="' + esc(WHO_LIST.indexOf(S.who) < 0 ? S.who : '') + '"><div class="sbar"><button class="btn" id="wOk">Xong</button></div>');
+  $('#wOk').onclick = function () { var w = $('#f-who').value.trim() || chipVal('who'); if (!w) { toast('Chọn hoặc gõ tên'); return; } S.who = w.slice(0, 40); LS.set('who', S.who); closeSheet(); render(); if (cb) setTimeout(cb, 250); };
+}
+function showPin(msg) {
+  $('#gate').classList.add('on');
+  $('#gateBox').innerHTML = '<div style="text-align:center;font-size:48px">🐰</div><h3 style="text-align:center">Nhập mã PIN của gia đình</h3><p class="small muted" style="text-align:center">Hỏi bố mẹ bé mã PIN. Chỉ cần nhập một lần trên mỗi điện thoại.</p><input class="in big" id="g-pin" inputmode="numeric" type="password" autocomplete="off"><div class="sbar"><button class="btn" id="gOk">Mở</button></div>' + (msg ? '<p style="color:var(--red);text-align:center">' + esc(msg) + '</p>' : '');
+  $('#gOk').onclick = function () { S.pin = $('#g-pin').value.trim(); LS.set('pin', S.pin); $('#gate').classList.remove('on'); load().then(function () { if (!S.loaded) showPin('Mã PIN chưa đúng'); else if (!S.who) askWho(); }); };
+}
+function openSettings() {
+  var s = S.settings || {};
+  var ns = fromLocal(dtLocal(s.ngaySinh || ''));
+  var h = '<h3>Cài đặt</h3>';
+  h += '<label class="fl">Người ghi trên điện thoại này</label><div style="display:flex;gap:8px"><input class="in" value="' + esc(S.who) + '" disabled><button class="btn sec" onclick="askWho()">Đổi</button></div>';
+  h += '<label class="fl">Tên gọi ở nhà</label><input class="in" id="s-tg" value="' + esc(s.tenGoi || '') + '">';
+  h += '<label class="fl">Họ tên bé</label><input class="in" id="s-ht" value="' + esc(s.hoTen || '') + '">';
+  h += '<label class="fl">Ngày giờ sinh (mọi lịch, tuổi, cảnh báo tự tính từ đây)</label><input class="in" type="datetime-local" id="s-ns" value="' + dtLocal(ns) + '">';
+  h += '<label class="fl">Thuốc, vitamin cho uống mỗi ngày (để trống nếu không dùng)</label><input class="in" id="s-th" value="' + esc(s.thuocHangNgay == null ? 'Vitamin D' : s.thuocHangNgay) + '" placeholder="ví dụ Vitamin D">';
+  h += '<label class="fl">Giao diện</label>' + chips('theme', [['auto', 'Tự động (tối từ 21h đến 6h)'], ['light', 'Sáng'], ['dark', 'Tối']], LS.get('theme', 'auto'));
+  h += '<div class="sbar"><button class="btn" id="sOk">Lưu</button></div>';
+  if (apiId() && !(window.google && google.script)) h += '<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 6px"><label class="fl">Link cho người nhà</label><p class="small muted">Ai có link này đều xem và ghi được. Chỉ gửi trong nhà.</p><div class="sbar" style="margin-top:6px"><button class="btn sec" id="sLink">Sao chép link</button></div>';
+  h += '<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 6px"><label class="fl">Mã PIN (không bắt buộc, 4–8 chữ số)</label><p class="small muted">' + (S.hasPin ? 'Đang bật. Ai mở link cũng phải nhập PIN này.' : 'Chưa đặt. Ai có link đều xem và ghi được.') + '</p><div style="display:flex;gap:8px"><input class="in" id="s-pin" inputmode="numeric" placeholder="' + (S.hasPin ? 'PIN mới (để trống để tắt)' : 'Đặt PIN') + '"><button class="btn sec" id="pOk">' + (S.hasPin ? 'Đổi' : 'Đặt') + '</button></div>';
+  h += '<p class="small muted" style="margin-top:14px">Dữ liệu nằm trong Google Sheet của gia đình (các trang NhatKy, DanhDau, CaiDat). Bảng chuẩn tăng trưởng trong app là của bé gái.</p><div class="sbar"><button class="btn sec" onclick="closeSheet()">Đóng</button></div>';
+  openSheet(h);
+  $('#sOk').onclick = function () {
+    LS.set('theme', chipVal('theme') || 'auto'); applyTheme();
+    var p = { tenGoi: $('#s-tg').value.trim(), hoTen: $('#s-ht').value.trim(), ngaySinh: fromLocal($('#s-ns').value), thuocHangNgay: $('#s-th').value.trim() };
+    if (!parseT(p.ngaySinh)) { toast('Chọn ngày giờ sinh'); return; }
+    call('settings', { settings: p }).then(function (r) { S.settings = r.settings; closeSheet(); render(); toast('Đã lưu'); }).catch(function (e) { toast('Chưa lưu được: ' + e.message); });
+  };
+  if ($('#sLink')) $('#sLink').onclick = function () { try { navigator.clipboard.writeText(familyLink()).then(function () { toast('Đã sao chép link, gửi cho người nhà qua Zalo'); }, showLinkBox); } catch (e) { showLinkBox(); } };
+  $('#pOk').onclick = function () {
+    var np = $('#s-pin').value.trim();
+    if (np && !/^\d{4,8}$/.test(np)) { toast('PIN là 4 đến 8 chữ số'); return; }
+    call('setPin', { newPin: np }).then(function (r) { S.pin = np; LS.set('pin', np); S.hasPin = r.hasPin; closeSheet(); toast(np ? 'Đã đặt PIN. Gửi PIN cho người nhà cùng với link.' : 'Đã tắt PIN'); }).catch(function (e) { toast('Chưa đổi được: ' + e.message); });
+  };
+}
+
+// ===================================================== khởi động
+document.addEventListener('click', function (e) {
+  var qb = e.target.closest('[data-quick]'); if (qb) { quick(qb.dataset.quick); return; }
+  var b = e.target.closest('[data-add]'); if (b) { openForm(b.dataset.add); return; }
+  var c = e.target.closest('#sheet .chip[data-v]');
+  if (c) { var g = c.parentNode; if (g.dataset.multi) c.classList.toggle('on'); else { var was = c.classList.contains('on'); $$('.chip', g).forEach(function (x) { x.classList.remove('on'); }); if (!(was && g.dataset.toggle)) c.classList.add('on'); } return; }
+  var n = e.target.closest('nav button'); if (n) { go(n.dataset.v); return; }
+  var gi = e.target.closest('[data-ind]'); if (gi) { S.gInd = gi.dataset.ind; renderGrow(); return; }
+  var gr = e.target.closest('[data-rg]'); if (gr) { S.gRange = gr.dataset.rg; renderGrow(); return; }
+  var lf = e.target.closest('[data-lf]'); if (lf) { S.logFilter = lf.dataset.lf; renderLog(); return; }
+});
+$('#mask').onclick = closeSheet;
+$('#bSet').onclick = function () { if (S.settings) openSettings(); };
+$('#bRefresh').onclick = function () { load(); };
+$('#bOlder').onclick = loadOlder;
+$('#bTheme').onclick = toggleTheme;
+(function init() {
+  applyTheme(); setInterval(applyTheme, 5 * 60000); setInterval(tickFeed, 1000);
+  var c = LS.get('cache', null);
+  if (c && c.settings) { S.settings = c.settings; S.logs = c.logs || []; S.marks = c.marks || {}; S.oldest = c.oldest; applyQueue(); render(); }
+  readHashKey();
+  load().then(function () { if (S.loaded && !S.who) askWho(); });
+  setInterval(pollVer, 15000);
+  setInterval(function () { if (document.visibilityState === 'visible' && !flushing) load(true); }, 300000);
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(function () {});
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') load(true); });
+  setInterval(function () { if (S.view === 'home') renderHome(); }, 60000);
+})();
+
+// ===================================================== chế độ ban đêm
+function themeNow() {
+  var m = LS.get('theme', 'auto');
+  if (m === 'auto') { var h = now().getHours(); return (h >= 21 || h < 6) ? 'dark' : 'light'; }
+  return m;
+}
+function applyTheme() {
+  var t = themeNow();
+  document.documentElement.setAttribute('data-theme', t);
+  var b = $('#bTheme'); if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  var next = themeNow() === 'dark' ? 'light' : 'dark';
+  LS.set('theme', next); applyTheme();
+  toast(next === 'dark' ? 'Đã bật chế độ ban đêm' : 'Đã tắt chế độ ban đêm', 4000, [['Tự động', function () { LS.set('theme', 'auto'); applyTheme(); toast('Tối từ 21h đến 6h, sáng ban ngày'); }]]);
+}
+
+// ===================================================== hẹn giờ bú mẹ
+// Lưu trên điện thoại đang bấm giờ; khi bấm Xong mới ghi vào Sheet.
+function feedState() { return LS.get('feed', null); }
+function feedSave(f) { LS.set('feed', f); }
+function feedTotals(f) {
+  var t = { trai: f.acc.trai || 0, phai: f.acc.phai || 0 }, n = Date.now();
+  if (f.seg) t[f.side] += n - f.seg;
+  return t;
+}
+function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+function feedStart() {
+  if (feedState()) { toast('Đang bấm giờ bú, xem ở đầu trang'); window.scrollTo(0, 0); return; }
+  // Bắt đầu bên ngược với bên bú cuối cùng lần trước
+  var last = S.logs.filter(function (x) { return x.type === 'bume' && x.d.ben; })[0];
+  var side = last ? (last.d.cuoi || (last.d.ben === 'trai' ? 'trai' : 'phai')) === 'trai' ? 'phai' : 'trai' : 'trai';
+  feedSave({ start: Date.now(), t: fmtT(now()), side: side, seg: Date.now(), acc: { trai: 0, phai: 0 } });
+  renderHome(); window.scrollTo(0, 0);
+}
+function feedSide(side) {
+  var f = feedState(); if (!f) return;
+  if (f.seg) f.acc[f.side] += Date.now() - f.seg;
+  f.side = side; f.seg = Date.now(); feedSave(f); renderFeed();
+}
+function feedPause() {
+  var f = feedState(); if (!f) return;
+  if (f.seg) { f.acc[f.side] += Date.now() - f.seg; f.seg = null; } else f.seg = Date.now();
+  feedSave(f); renderFeed();
+}
+function feedStop(save) {
+  var f = feedState(); if (!f) return;
+  var t = feedTotals(f); feedSave(null);
+  if (!save) { renderHome(); toast('Đã bỏ lần bấm giờ này'); return; }
+  var pT = Math.round(t.trai / 60000), pP = Math.round(t.phai / 60000);
+  if (t.trai > 20000 && !pT) pT = 1; if (t.phai > 20000 && !pP) pP = 1;
+  var d = { ben: pT && pP ? 'ca2' : (pP ? 'phai' : 'trai'), cuoi: f.side };
+  if (pT) d.pT = pT; if (pP) d.pP = pP;
+  var r = { id: uid(), t: f.t, type: 'bume', d: d, who: S.who, at: fmtT(now()) };
+  r.sum = summary(r);
+  enqueue({ op: 'add', rec: r });
+  toast(r.sum, 6000, [['Sửa', function () { openForm('bume', r.id); }], ['Hủy', function () { enqueue({ op: 'del', id: r.id }); toast('Đã bỏ lần ghi này'); }]]);
+}
+function renderFeed() {
+  var f = feedState(), box = $('#feedBox'); if (!box) return;
+  if (!f) { box.innerHTML = ''; return; }
+  var t = feedTotals(f), tot = t.trai + t.phai;
+  box.innerHTML = '<div class="feedc"><div class="fh"><div><div class="small muted">🤱 Đang bú mẹ · từ ' + esc(f.t.slice(11)) + (f.seg ? '' : ' · tạm dừng') + '</div><div class="clock" id="fClock">' + mmss(tot) + '</div></div><button class="btn sec sm" onclick="feedPause()">' + (f.seg ? '⏸ Tạm dừng' : '▶ Tiếp') + '</button></div>' +
+    '<div class="sides"><button class="sb' + (f.side === 'trai' ? ' on' : '') + '" onclick="feedSide(\'trai\')">Bên trái<small id="fT">' + mmss(t.trai) + '</small></button><button class="sb' + (f.side === 'phai' ? ' on' : '') + '" onclick="feedSide(\'phai\')">Bên phải<small id="fP">' + mmss(t.phai) + '</small></button></div>' +
+    '<div class="fa"><button class="btn sec" onclick="feedStop(false)">Bỏ</button><button class="btn" onclick="feedStop(true)">✓ Xong, lưu</button></div></div>';
+}
+function tickFeed() {
+  var f = feedState(); if (!f || !f.seg || !$('#fClock')) return;
+  var t = feedTotals(f);
+  $('#fClock').textContent = mmss(t.trai + t.phai); $('#fT').textContent = mmss(t.trai); $('#fP').textContent = mmss(t.phai);
+}
+
+// ===================================================== thuốc, vitamin mỗi ngày
+function dailyName() { var n = S.settings && S.settings.thuocHangNgay; return n == null ? 'Vitamin D' : n; }
+function dailyToday() {
+  var n = dailyName(), today = fmtD(now());
+  return S.logs.filter(function (x) { return x.type === 'thuoc' && x.d.hangngay && x.t.slice(0, 10) === today; })[0];
+}
+function renderDaily() {
+  var box = $('#dailyBox'); if (!box) return;
+  var n = dailyName(); if (!n) { box.innerHTML = ''; return; }
+  var r = dailyToday();
+  box.innerHTML = '<div class="daily"><span style="font-size:26px">💊</span><div class="dl"><b>' + esc(n) + ' hôm nay</b><span>' + (r ? 'Đã cho lúc ' + esc(r.t.slice(11)) + ' · ' + esc(r.who) : 'Chưa cho · bấm ô bên phải khi đã cho bé uống') + '</span></div><button class="ckbig' + (r ? ' on' : '') + '" onclick="dailyTick()" aria-label="Đánh dấu ' + esc(n) + '">' + (r ? '✓' : '') + '</button></div>';
+}
+function dailyTick() {
+  if (!S.who) { askWho(dailyTick); return; }
+  var r = dailyToday(), n = dailyName();
+  if (r) { openForm('thuoc', r.id); return; }
+  saveQuick('thuoc', { ten: n, hangngay: 1, ghi: '' }, 'Đã cho ' + n);
+}
+function dailyAlert(add) {
+  var n = dailyName(); if (!n || dailyToday()) return;
+  var N = now(); if (N.getHours() < 18) return;
+  var used = S.logs.some(function (x) { return x.type === 'thuoc' && x.d.hangngay && (N - parseT(x.t)) < 7 * 86400000; });
+  if (used) add('yellow', 'Hôm nay chưa đánh dấu ' + n, 'Nếu đã cho bé uống, bấm ô ' + n + ' ở trang Hôm nay. Liều theo đơn của bác sĩ.');
+}
+
+// ===================================================== nhịp 24 giờ
+function rhythmHtml(days) {
+  var N = now(), h = '';
+  for (var i = 0; i < days; i++) {
+    var d0 = dayStart(addDays(N, -i)), d1 = addDays(d0, 1), segs = '';
+    var pos = function (t) { return Math.max(0, Math.min(100, (t - d0) / 864000)).toFixed(2); };
+    S.logs.forEach(function (x) {
+      var a = parseT(x.t);
+      if (x.type === 'ngu') {
+        var e = x.d.end ? parseT(x.d.end) : N;
+        if (e > d0 && a < d1) { var l = pos(Math.max(a, d0)), w = (pos(Math.min(e, d1)) - l).toFixed(2); segs += '<i class="rs" style="left:' + l + '%;width:' + Math.max(w, 0.6) + '%"></i>'; }
+      } else if (a >= d0 && a < d1) {
+        if (x.type === 'bume' || x.type === 'binh') segs += '<i class="rf" style="left:' + pos(a) + '%"></i>';
+        else if (x.type === 'ta') segs += '<i class="' + (x.d.loai === 'ban' ? 'rd' : 'rw') + '" style="left:' + pos(a) + '%"></i>';
+      }
+    });
+    if (i === 0) segs += '<i style="left:' + pos(N) + '%;width:2px;background:var(--ink);opacity:.5"></i>';
+    h += '<span class="rl">' + (i === 0 ? 'Hôm nay' : ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d0.getDay()] + ' ' + vnDM(d0)) + '</span><div class="rb">' + segs + '</div>';
+  }
+  return '<div class="rh">' + h + '<div class="ax"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div><div class="lg"><span><i style="background:#b7a2e2"></i>Ngủ</span><span><i style="background:var(--pink)"></i>Bú</span><span><i style="background:#5d9be0"></i>Tã ướt</span><span><i style="background:#b8862a"></i>Tã bẩn</span></div>';
+}
+
+// ===================================================== báo cáo mang đi khám
+function reportData(nDays) {
+  var N = now(), from = dayStart(addDays(N, -nDays + 1)), L = S.logs.filter(function (x) { var d = parseT(x.t); return d >= from && d <= N; });
+  var full = Math.max(1, Math.min(nDays, Math.ceil((N - from) / 86400000)));
+  var feeds = L.filter(function (x) { return x.type === 'bume' || x.type === 'binh'; });
+  var ml = L.filter(function (x) { return x.type === 'binh'; }).reduce(function (s, x) { return s + (num(x.d.ml) || 0); }, 0);
+  var ta = L.filter(function (x) { return x.type === 'ta'; });
+  var sleepMin = 0;
+  S.logs.filter(function (x) { return x.type === 'ngu'; }).forEach(function (x) { var a = parseT(x.t), e = x.d.end ? parseT(x.d.end) : N; var s0 = Math.max(a, from), e0 = Math.min(e, N); if (e0 > s0) sleepMin += (e0 - s0) / 60000; });
+  var temps = L.filter(function (x) { return x.type === 'nhiet'; }).map(function (x) { return num(x.d.c); });
+  return { from: from, days: full, feeds: feeds.length / full, ml: ml / full, wet: ta.filter(function (x) { return x.d.loai !== 'ban'; }).length / full, dirty: ta.filter(function (x) { return x.d.loai !== 'uot'; }).length / full, sleep: sleepMin / full, tmax: temps.length ? Math.max.apply(null, temps) : null,
+    sym: L.filter(function (x) { return x.type === 'trieuchung'; }), med: L.filter(function (x) { return x.type === 'thuoc'; }), kham: L.filter(function (x) { return x.type === 'kham'; }), nLog: L.length };
+}
+function openReport() {
+  var N = now(), R = reportData(7), ms = measures(), sch = schedule(), s = S.settings || {};
+  var row = function (a, b) { return '<tr><td>' + a + '</td><td><b>' + b + '</b></td></tr>'; };
+  var h = '<div class="rbar"><button class="ib" onclick="closeReport()" aria-label="Đóng">✕</button><b>Báo cáo đi khám</b><button class="btn sm sec" onclick="copyReport()">Sao chép</button><button class="btn sm" onclick="try{window.print()}catch(e){toast(\'Máy này không in được, dùng Sao chép\')}">In</button></div><div class="rin">';
+  h += '<div class="card"><h2>' + esc(s.hoTen || ('Bé ' + (s.tenGoi || ''))) + '</h2><table class="tbl">' + row('Ngày sinh', vnD(dob()) + ' ' + hm(dob())) + row('Tuổi hôm nay', esc(ageText()) + ' (' + vnD(N) + ')') + '</table></div>';
+  // tăng trưởng
+  var gr = '';
+  ['wfa', 'lfa', 'hc'].forEach(function (k) {
+    var pts = ms.filter(function (o) { return o.z[k] != null; }), last = pts[pts.length - 1]; if (!last) return;
+    var first = pts[0], vel = '';
+    if (k === 'wfa') { var prev = pts.filter(function (o) { return last.days - o.days >= 5; }).pop(); if (prev) vel = '; ' + (Math.round((last.v[k] - prev.v[k]) * 1000 / (last.days - prev.days))) + ' g/ngày từ ' + vnDM(prev.d); }
+    gr += row(IND[k].name, vn(last.v[k]) + ' ' + IND[k].unit + ' (' + vnDM(last.d) + ', ' + shortAge(last.days) + ') · BPV ' + Math.round(pctOf(last.z[k])) + ', z ' + vn(last.z[k], 2) + (first !== last ? ' · lúc sinh/đầu tiên ' + vn(first.v[k]) + ' ' + IND[k].unit : '') + vel);
+  });
+  h += '<div class="card"><h2>Tăng trưởng <small>chuẩn WHO 2006, bé gái</small></h2>' + (gr ? '<table class="tbl">' + gr + '</table>' : '<p class="muted">Chưa có số đo.</p>') + (ms.some(function (o) { return o.v.wfa; }) ? chartSvg('wfa', ageDaysAt(N) < 120 ? 6 : ageDaysAt(N) < 300 ? 12 : 24, ms.filter(function (o) { return o.z.wfa != null; })) : '') + '</div>';
+  // 7 ngày
+  h += '<div class="card"><h2>Trung bình mỗi ngày <small>' + R.days + ' ngày gần nhất</small></h2>' + (R.nLog ? '<div class="rgrid">' + [
+    [vn(Math.round(R.feeds * 10) / 10) + ' cữ', 'bú' + (R.ml ? ', bình ' + Math.round(R.ml) + ' ml/ngày' : '')], [vn(Math.round(R.wet * 10) / 10), 'tã ướt'], [vn(Math.round(R.dirty * 10) / 10), 'tã bẩn'], [R.sleep ? shortDur(R.sleep) : '–', 'ngủ (đã ghi)']
+  ].map(function (x) { return '<div class="st"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' + (R.tmax != null ? '<p class="small">Nhiệt độ cao nhất đã ghi: <b>' + vn(R.tmax, 1) + '°C</b></p>' : '') + '<p class="small muted">Số liệu theo những gì nhà mình đã ghi, có thể thiếu.</p>' : '<p class="muted">Chưa có ghi chép trong 7 ngày qua.</p>') + '<div style="margin-top:10px">' + rhythmHtml(7) + '</div></div>';
+  var lst = function (arr) { return '<ul class="dots small">' + arr.map(function (x) { return '<li>' + vnDM(parseT(x.t)) + ' ' + esc(x.t.slice(11)) + ': ' + esc(summary(x)) + '</li>'; }).join('') + '</ul>'; };
+  var medSum = {}; R.med.forEach(function (x) { var k2 = x.d.ten || 'Thuốc'; medSum[k2] = (medSum[k2] || 0) + 1; });
+  h += '<div class="card"><h2>Triệu chứng, thuốc, đi khám <small>7 ngày</small></h2>' + (R.sym.length ? '<div class="sec">Triệu chứng</div>' + lst(R.sym) : '<p class="small muted">Không ghi triệu chứng.</p>') + (Object.keys(medSum).length ? '<div class="sec">Thuốc, vitamin</div><ul class="dots small">' + Object.keys(medSum).map(function (k2) { return '<li>' + esc(k2) + ': ' + medSum[k2] + ' lần</li>'; }).join('') + '</ul>' : '') + (R.kham.length ? '<div class="sec">Đi khám</div>' + lst(R.kham) : '') + '</div>';
+  // tiêm chủng
+  var done = [], next = null;
+  sch.forEach(function (x) { x.items.forEach(function (it) { if (it.kind !== 'k' && it.done) done.push(vnD(parseT(it.done.date)) + ': ' + it.t + (it.done.note ? ' (' + it.done.note + ')' : '')); }); if (!next && x.st !== 'done' && x.m.id !== 'm0' && x.due >= dayStart(addDays(N, -30))) next = x; });
+  h += '<div class="card"><h2>Tiêm chủng</h2>' + (done.length ? '<ul class="dots small">' + done.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<p class="small muted">Chưa đánh dấu mũi nào.</p>') + (next ? '<p class="small">Mốc tới: <b>' + esc(next.m.age) + ' · ' + vnD(next.due) + '</b></p>' : '') + '</div>';
+  if (next && next.m.ask.length) h += '<div class="card"><h2>Câu hỏi cho bác sĩ</h2><ul class="dots">' + next.m.ask.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>';
+  h += '</div>';
+  $('#report').innerHTML = h; $('#report').classList.add('on'); $('#report').scrollTop = 0;
+}
+function closeReport() { $('#report').classList.remove('on'); }
+function copyReport() {
+  var t = $('#report .rin').innerText.replace(/\n{3,}/g, '\n\n');
+  try { navigator.clipboard.writeText(t).then(function () { toast('Đã sao chép, dán vào Zalo hoặc tin nhắn'); }, function () { toast('Máy này chưa cho sao chép'); }); } catch (e) { toast('Máy này chưa cho sao chép'); }
+}
+
+</script>
+</body>
+</html>
