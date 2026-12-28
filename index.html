@@ -1680,7 +1680,7 @@ function renderHoso() {
       (ai ? '<div class="hs-ai">🤖 ' + esc((ai.tomTat || '').slice(0, 160)) + ((ai.tomTat || '').length > 160 ? '…' : '') + (bad ? ' <span class="hs-hi">' + bad + ' chỉ số ngoài khoảng</span>' : '') + '</div>' : (d.ghi ? '<div class="small">' + esc(d.ghi.slice(0, 160)) + '</div>' : '')) +
       '<div class="who">' + esc(x.who || '') + (x._pend ? ' <span class="pend">· đang lưu</span>' : '') + '</div></div>';
   });
-  $('#hsList').innerHTML = html || '<div class="empty card">Chưa có hồ sơ nào. Bấm "Thêm hồ sơ" để chụp kết quả khám, xét nghiệm, đơn thuốc hay ảnh của bé.</div>';
+  $('#hsList').innerHTML = html || '<div class="empty card">Chưa có gì. Bấm "Chụp" hoặc "Chọn ảnh, PDF", AI sẽ tự xếp ảnh của bé vào album và đọc giấy khám, xét nghiệm, đơn thuốc.</div>';
   $('#hsAi').innerHTML = S.aiInfo && S.aiInfo.on ? 'AI ' + (S.aiInfo.by === 'gemini' ? 'Gemini ' : '') + 'tự xếp ảnh, đọc giấy tờ (' + S.aiInfo.used + '/' + S.aiInfo.max + ' lần hôm nay).' : S.aiInfo ? 'AI chưa bật: ảnh và tệp vẫn lưu, nhà mình tự chọn loại.' : '';
   loadThumbs(L);
 }
